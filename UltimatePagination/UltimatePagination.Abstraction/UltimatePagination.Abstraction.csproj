@@ -3,7 +3,7 @@
     <PropertyGroup>
         <PackageId>UltimatePagination.Abstraction</PackageId>
         <PackageDescription>Ultimate Pagination Abstraction</PackageDescription>
-        <PackageTags>pagination paging pagedlist paginatedlist utility utilities ultimateutils extensions helpers</PackageTags>
+        <PackageTags>pagination paging pagedlist paginatedlist</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

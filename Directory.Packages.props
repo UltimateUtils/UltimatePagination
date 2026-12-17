@@ -1,0 +1,15 @@
+<Project>
+
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.20"/>
+        <PackageVersion Include="UltimateUtils" Version="4.0.2"/>
+        <PackageVersion Include="UltimateUtils.Abstraction" Version="4.0.0"/>
+        <PackageVersion Include="UltimateUtils.EF" Version="4.0.0"/>
+    </ItemGroup>
+
+</Project>

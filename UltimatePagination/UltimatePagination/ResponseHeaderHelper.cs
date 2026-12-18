@@ -49,7 +49,7 @@ public static class ResponseHeaderHelper
         var headerOptions = new HeaderOptions();
         action?.Invoke(headerOptions);
 
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.ToString());
+        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.Count.ToString());
         responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
         responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
         responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());
@@ -68,7 +68,7 @@ public static class ResponseHeaderHelper
         var headerOptions = new HeaderOptions();
         action?.Invoke(headerOptions);
 
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.ToString());
+        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.Count.ToString());
         responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
         responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
         responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());

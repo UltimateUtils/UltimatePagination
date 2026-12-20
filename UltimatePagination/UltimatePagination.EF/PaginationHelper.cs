@@ -43,7 +43,7 @@ public static class PaginationHelper
         this IQueryable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Func<TSource, TResult> converter,
+        Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -61,6 +61,7 @@ public static class PaginationHelper
             await sourceItems
                 .Skip(skipCount)
                 .Take(pageSize)
+                .Select(converter)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
@@ -68,7 +69,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter));
+            currentItems);
     }
 
     #endregion
@@ -122,7 +123,7 @@ public static class PaginationHelper
         int pageSize,
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
-        Func<TSource, TResult> converter,
+        Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -142,12 +143,14 @@ public static class PaginationHelper
                     .OrderByDescending(orderByKeySelectorExpression)
                     .Skip(skipCount)
                     .Take(pageSize)
+                    .Select(converter)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
                     .Skip(skipCount)
                     .Take(pageSize)
+                    .Select(converter)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
 
@@ -155,7 +158,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter));
+            currentItems);
     }
 
     #endregion
@@ -209,7 +212,7 @@ public static class PaginationHelper
         bool descending,
         int pageNumber,
         int pageSize,
-        Func<TSource, TResult> converter,
+        Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -229,12 +232,14 @@ public static class PaginationHelper
                     .OrderByDescending(orderByKeySelectorExpression)
                     .Skip(skipCount)
                     .Take(pageSize)
+                    .Select(converter)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
                     .Skip(skipCount)
                     .Take(pageSize)
+                    .Select(converter)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
 
@@ -242,7 +247,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter));
+            currentItems);
     }
 
     #endregion

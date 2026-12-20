@@ -44,13 +44,13 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         IEnumerable<T> sourceItems,
         int pageNumber,
         int pageSize,
-        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        Func<T, TKey> orderByKeySelector,
         bool descending = false)
         : this(
             sourceItems.AsQueryable(),
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            source => orderByKeySelector(source),
             descending)
     {
     }
@@ -88,7 +88,7 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         int pageSize,
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
-        Func<TSource, TResult> converter)
+        Expression<Func<TSource, TResult>> converter)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
@@ -99,14 +99,16 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
                         .OrderByDescending(orderByKeySelectorExpression)
                         .Skip(skipCount)
                         .Take(pageSize)
+                        .Select(converter)
                         .AsEnumerable()
                     : sourceItems
                         .OrderBy(orderByKeySelectorExpression)
                         .Skip(skipCount)
                         .Take(pageSize)
+                        .Select(converter)
                         .AsEnumerable();
 
-            CurrentPageItems.AddRange(items.Select(converter));
+            CurrentPageItems.AddRange(items);
         }
     }
 
@@ -114,16 +116,16 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         IEnumerable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        Func<TSource, TKey> orderByKeySelector,
         bool descending,
         Func<TSource, TResult> converter)
         : this(
             sourceItems.AsQueryable(),
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            source => orderByKeySelector(source),
             descending,
-            converter)
+            source => converter(source))
     {
     }
 

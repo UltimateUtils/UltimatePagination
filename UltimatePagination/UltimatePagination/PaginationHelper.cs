@@ -33,7 +33,7 @@ public static class PaginationHelper
         this IQueryable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Func<TSource, TResult> converter)
+        Expression<Func<TSource, TResult>> converter)
     {
         return new PagedList<TSource, TResult>(
             sourceItems,
@@ -78,14 +78,14 @@ public static class PaginationHelper
         this IEnumerable<T> sourceItems,
         int pageNumber,
         int pageSize,
-        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        Func<T, TKey> orderByKeySelector,
         bool descending)
     {
         return new PagedOrderedList<T, TKey>(
             sourceItems,
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            orderByKeySelector,
             descending);
     }
 
@@ -95,7 +95,7 @@ public static class PaginationHelper
         int pageSize,
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
-        Func<TSource, TResult> converter)
+        Expression<Func<TSource, TResult>> converter)
     {
         return new PagedOrderedList<TSource, TKey, TResult>(
             sourceItems,
@@ -110,7 +110,7 @@ public static class PaginationHelper
         this IEnumerable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        Func<TSource, TKey> orderByKeySelector,
         bool descending,
         Func<TSource, TResult> converter)
     {
@@ -118,7 +118,7 @@ public static class PaginationHelper
             sourceItems,
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            orderByKeySelector,
             descending,
             converter);
     }
@@ -144,7 +144,7 @@ public static class PaginationHelper
 
     public static IPagedList<T> Paginate<T, TKey>(
         this IEnumerable<T> sourceItems,
-        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        Func<T, TKey> orderByKeySelector,
         bool descending,
         int pageNumber,
         int pageSize)
@@ -153,7 +153,7 @@ public static class PaginationHelper
             sourceItems,
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            orderByKeySelector,
             descending);
     }
 
@@ -163,7 +163,7 @@ public static class PaginationHelper
         bool descending,
         int pageNumber,
         int pageSize,
-        Func<TSource, TResult> converter)
+        Expression<Func<TSource, TResult>> converter)
     {
         return new PagedOrderedList<TSource, TKey, TResult>(
             sourceItems,
@@ -176,7 +176,7 @@ public static class PaginationHelper
 
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
         this IEnumerable<TSource> sourceItems,
-        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        Func<TSource, TKey> orderByKeySelector,
         bool descending,
         int pageNumber,
         int pageSize,
@@ -186,7 +186,7 @@ public static class PaginationHelper
             sourceItems,
             pageNumber,
             pageSize,
-            orderByKeySelectorExpression,
+            orderByKeySelector,
             descending,
             converter);
     }

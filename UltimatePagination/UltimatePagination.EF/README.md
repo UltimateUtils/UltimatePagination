@@ -23,6 +23,11 @@ queryable.PaginateAsync(pageNumber, pageSize, orderByKeySelectorExpression, desc
 queryable.PaginateAsync(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter, cancellationToken)
 ```
 
-`converter` is for projection that happens on the DB side as used in `queryable.Select()`. If your conversion is not doable on the DB side, you need to convert yourself after getting the `PagedList<T>` as `queryable.Paginate(...).Select(...)`
+`converter` is an argument of type `Expression<Func<TSource, TResult>>` for projection that happens on the DB side, the same as `queryable.Select()`. It is applied to the current page only, so only the columns used in the projection are fetched.
+If your conversion cannot be translated to SQL (e.g. a method call like `s => s.ToDto()`), project after paging instead with `.Convert()` (from `UltimatePagination`):
+
+```csharp
+(await queryable.PaginateAsync(pageNumber, pageSize, cancellationToken)).Convert(s => s.ToDto())
+```
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.

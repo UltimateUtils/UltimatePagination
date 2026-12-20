@@ -21,18 +21,18 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         bool descending = false)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
-        if (TotalItemCount > 0)
+        if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
             var items =
                 descending
                     ? sourceItems
                         .OrderByDescending(orderByKeySelectorExpression)
-                        .Skip((pageNumber - 1) * pageSize)
+                        .Skip(skipCount)
                         .Take(pageSize)
                         .AsEnumerable()
                     : sourceItems
                         .OrderBy(orderByKeySelectorExpression)
-                        .Skip((pageNumber - 1) * pageSize)
+                        .Skip(skipCount)
                         .Take(pageSize)
                         .AsEnumerable();
 
@@ -91,18 +91,18 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         Func<TSource, TResult> converter)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
-        if (TotalItemCount > 0)
+        if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
             var items =
                 descending
                     ? sourceItems
                         .OrderByDescending(orderByKeySelectorExpression)
-                        .Skip((pageNumber - 1) * pageSize)
+                        .Skip(skipCount)
                         .Take(pageSize)
                         .AsEnumerable()
                     : sourceItems
                         .OrderBy(orderByKeySelectorExpression)
-                        .Skip((pageNumber - 1) * pageSize)
+                        .Skip(skipCount)
                         .Take(pageSize)
                         .AsEnumerable();
 

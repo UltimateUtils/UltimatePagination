@@ -18,11 +18,11 @@ public class PagedList<T> : PagedListBase<T>
         int pageSize)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
-        if (TotalItemCount > 0)
+        if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
             var items =
                 sourceItems
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .AsEnumerable();
 
@@ -75,11 +75,11 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         Func<TSource, TResult> converter)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
-        if (TotalItemCount > 0)
+        if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
             var items =
                 sourceItems
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .AsEnumerable();
 

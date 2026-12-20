@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using UltimatePagination.Abstraction;
 
 namespace UltimatePagination;
@@ -72,7 +73,7 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         IQueryable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Func<TSource, TResult> converter)
+        Expression<Func<TSource, TResult>> converter)
         : base(pageNumber, pageSize, sourceItems.Count())
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
@@ -81,9 +82,10 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
                 sourceItems
                     .Skip(skipCount)
                     .Take(pageSize)
+                    .Select(converter)
                     .AsEnumerable();
 
-            CurrentPageItems.AddRange(items.Select(converter));
+            CurrentPageItems.AddRange(items);
         }
     }
 
@@ -96,7 +98,7 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
             sourceItems.AsQueryable(),
             pageNumber,
             pageSize,
-            converter)
+            source => converter(source))
     {
     }
 

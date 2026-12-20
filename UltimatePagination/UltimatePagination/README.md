@@ -31,7 +31,12 @@ queryable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descendin
 queryable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending, converter)
 ```
 
-`converter` is for projection that happens on the DB side as used in `queryable.Select()`. If your conversion is not doable on the DB side, you need to convert yourself after getting the `PagedList<T>` as `queryable.Paginate(...).Select(...)`
+`converter` is an argument of type `Expression<Func<TSource, TResult>>` for projection that happens on the DB side, the same as `queryable.Select()`. It is applied to the current page only, so only the columns used in the projection are fetched.
+If your conversion cannot be translated to SQL (e.g. a method call like `s => s.ToDto()`), project after paging instead with `.Convert()` (see 1.3):
+
+```csharp
+queryable.Paginate(pageNumber, pageSize).Convert(s => s.ToDto())
+```
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.
 
@@ -50,7 +55,7 @@ enumerable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descendi
 enumerable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending, converter)
 ```
 
-They work almost the same as `IQueryable<>` versions except how `converter` works. The projection works in memory.
+They work almost the same as `IQueryable<>` versions except how `converter` works: here it is a `Func<TSource, TResult>` and the projection runs in memory on the current page items.
 
 ### 1.3. `.Convert<TSource, TResult>(converter)`
 

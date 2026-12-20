@@ -16,7 +16,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedList<T>.Create(
                 pageNumber,
@@ -27,7 +27,7 @@ public static class PaginationHelper
 
         var currentItems =
             await sourceItems
-                .Skip((pageNumber - 1) * pageSize)
+                .Skip(skipCount)
                 .Take(pageSize)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -48,7 +48,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedList<TSource, TResult>.Create(
                 pageNumber,
@@ -59,7 +59,7 @@ public static class PaginationHelper
 
         var currentItems =
             await sourceItems
-                .Skip((pageNumber - 1) * pageSize)
+                .Skip(skipCount)
                 .Take(pageSize)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -85,7 +85,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedOrderedList<T, TKey>.Create(
                 pageNumber,
@@ -98,13 +98,13 @@ public static class PaginationHelper
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
@@ -127,7 +127,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedOrderedList<TSource, TKey, TResult>.Create(
                 pageNumber,
@@ -140,13 +140,13 @@ public static class PaginationHelper
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
@@ -172,7 +172,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedOrderedList<T, TKey>.Create(
                 pageNumber,
@@ -185,13 +185,13 @@ public static class PaginationHelper
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
@@ -214,7 +214,7 @@ public static class PaginationHelper
     {
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        if (totalItemCount <= 0)
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
             return PagedOrderedList<TSource, TKey, TResult>.Create(
                 pageNumber,
@@ -227,13 +227,13 @@ public static class PaginationHelper
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false)
                 : await sourceItems
                     .OrderBy(orderByKeySelectorExpression)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);

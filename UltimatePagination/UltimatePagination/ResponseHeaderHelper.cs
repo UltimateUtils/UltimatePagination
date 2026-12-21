@@ -10,16 +10,7 @@ public static class ResponseHeaderHelper
         IHeaderDictionary responseHeaders,
         Action<HeaderOptions>? action = null)
     {
-        var headerOptions = new HeaderOptions();
-        action?.Invoke(headerOptions);
-
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Count.ToString());
-        responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
-        responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
-        responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());
-        responseHeaders.Append(headerOptions.XPageSize, pagedList.PageSize.ToString());
-        responseHeaders.Append(headerOptions.XHasPreviousPage, pagedList.HasPreviousPage.ToString());
-        responseHeaders.Append(headerOptions.XHasNextPage, pagedList.HasNextPage.ToString());
+        responseHeaders.SetPaginationHeaders(pagedList, action);
 
         return pagedList;
     }
@@ -29,16 +20,16 @@ public static class ResponseHeaderHelper
         IPagedList<T> pagedList,
         Action<HeaderOptions>? action = null)
     {
-        var headerOptions = new HeaderOptions();
-        action?.Invoke(headerOptions);
-
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Count.ToString());
-        responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
-        responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
-        responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());
-        responseHeaders.Append(headerOptions.XPageSize, pagedList.PageSize.ToString());
-        responseHeaders.Append(headerOptions.XHasPreviousPage, pagedList.HasPreviousPage.ToString());
-        responseHeaders.Append(headerOptions.XHasNextPage, pagedList.HasNextPage.ToString());
+        _SetHeaders(
+            responseHeaders,
+            action,
+            pagedList.Count,
+            pagedList.TotalItemCount,
+            pagedList.TotalPageCount,
+            pagedList.PageNumber,
+            pagedList.PageSize,
+            pagedList.HasPreviousPage,
+            pagedList.HasNextPage);
     }
 
     public static PagedListWrapper<T> SettingPaginationHeaders<T>(
@@ -46,16 +37,7 @@ public static class ResponseHeaderHelper
         IHeaderDictionary responseHeaders,
         Action<HeaderOptions>? action = null)
     {
-        var headerOptions = new HeaderOptions();
-        action?.Invoke(headerOptions);
-
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.Count.ToString());
-        responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
-        responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
-        responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());
-        responseHeaders.Append(headerOptions.XPageSize, pagedList.PageSize.ToString());
-        responseHeaders.Append(headerOptions.XHasPreviousPage, pagedList.HasPreviousPage.ToString());
-        responseHeaders.Append(headerOptions.XHasNextPage, pagedList.HasNextPage.ToString());
+        responseHeaders.SetPaginationHeaders(pagedList, action);
 
         return pagedList;
     }
@@ -65,15 +47,41 @@ public static class ResponseHeaderHelper
         PagedListWrapper<T> pagedList,
         Action<HeaderOptions>? action = null)
     {
+        _SetHeaders(
+            responseHeaders,
+            action,
+            pagedList.Items.Count,
+            pagedList.TotalItemCount,
+            pagedList.TotalPageCount,
+            pagedList.PageNumber,
+            pagedList.PageSize,
+            pagedList.HasPreviousPage,
+            pagedList.HasNextPage);
+    }
+
+    /// <summary>
+    /// Overwrites existing values, so setting the headers more than once does not duplicate them.
+    /// </summary>
+    private static void _SetHeaders(
+        IHeaderDictionary responseHeaders,
+        Action<HeaderOptions>? action,
+        int currentCount,
+        int totalItemCount,
+        int totalPageCount,
+        int pageNumber,
+        int pageSize,
+        bool hasPreviousPage,
+        bool hasNextPage)
+    {
         var headerOptions = new HeaderOptions();
         action?.Invoke(headerOptions);
 
-        responseHeaders.Append(headerOptions.XCurrentCount, pagedList.Items.Count.ToString());
-        responseHeaders.Append(headerOptions.XTotalCount, pagedList.TotalItemCount.ToString());
-        responseHeaders.Append(headerOptions.XTotalPages, pagedList.TotalPageCount.ToString());
-        responseHeaders.Append(headerOptions.XPageNumber, pagedList.PageNumber.ToString());
-        responseHeaders.Append(headerOptions.XPageSize, pagedList.PageSize.ToString());
-        responseHeaders.Append(headerOptions.XHasPreviousPage, pagedList.HasPreviousPage.ToString());
-        responseHeaders.Append(headerOptions.XHasNextPage, pagedList.HasNextPage.ToString());
+        responseHeaders[headerOptions.XCurrentCount] = currentCount.ToString();
+        responseHeaders[headerOptions.XTotalCount] = totalItemCount.ToString();
+        responseHeaders[headerOptions.XTotalPages] = totalPageCount.ToString();
+        responseHeaders[headerOptions.XPageNumber] = pageNumber.ToString();
+        responseHeaders[headerOptions.XPageSize] = pageSize.ToString();
+        responseHeaders[headerOptions.XHasPreviousPage] = hasPreviousPage.ToString();
+        responseHeaders[headerOptions.XHasNextPage] = hasNextPage.ToString();
     }
 }

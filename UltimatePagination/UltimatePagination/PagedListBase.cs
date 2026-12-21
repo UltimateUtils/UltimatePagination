@@ -12,15 +12,7 @@ public abstract class PagedListBase<T> : IPagedList<T>
         int pageSize,
         int totalItemCount)
     {
-        if (pageNumber < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(pageNumber), pageNumber, "PageNumber cannot be less than 1.");
-        }
-
-        if (pageSize < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(pageSize), pageSize, "PageSize cannot be less than 1.");
-        }
+        PageOffset.Validate(pageNumber, pageSize);
 
         if (totalItemCount < 0)
         {
@@ -39,6 +31,19 @@ public abstract class PagedListBase<T> : IPagedList<T>
         bool isPageNumberGood = TotalPageCount > 0 && PageNumber <= TotalPageCount;
         HasPreviousPage = isPageNumberGood && PageNumber > 1;
         HasNextPage = isPageNumberGood && PageNumber < TotalPageCount;
+    }
+
+    /// <summary>
+    /// Validates the paging arguments before running the count query.
+    /// </summary>
+    private protected static int ValidateAndCount<TSource>(
+        IQueryable<TSource> sourceItems,
+        int pageNumber,
+        int pageSize)
+    {
+        PageOffset.Validate(pageNumber, pageSize);
+
+        return sourceItems.Count();
     }
 
     public int Count => CurrentPageItems.Count;

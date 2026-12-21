@@ -17,7 +17,7 @@ public class PagedList<T> : PagedListBase<T>
         IQueryable<T> sourceItems,
         int pageNumber,
         int pageSize)
-        : base(pageNumber, pageSize, sourceItems.Count())
+        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
@@ -74,7 +74,7 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         int pageNumber,
         int pageSize,
         Expression<Func<TSource, TResult>> converter)
-        : base(pageNumber, pageSize, sourceItems.Count())
+        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {

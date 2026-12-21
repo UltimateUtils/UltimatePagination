@@ -3,6 +3,25 @@ namespace UltimatePagination;
 public static class PageOffset
 {
     /// <summary>
+    /// Throws when the page number or the page size is less than 1.
+    /// Call this before running any query, so invalid values never reach the data source.
+    /// </summary>
+    public static void Validate(
+        int pageNumber,
+        int pageSize)
+    {
+        if (pageNumber < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pageNumber), pageNumber, "PageNumber cannot be less than 1.");
+        }
+
+        if (pageSize < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pageSize), pageSize, "PageSize cannot be less than 1.");
+        }
+    }
+
+    /// <summary>
     /// Computes the number of items to skip for the page without <see cref="int"/> overflow.
     /// Returns false when the page cannot contain any item, so the item query can be skipped.
     /// </summary>

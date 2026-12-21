@@ -14,6 +14,8 @@ public static class PaginationHelper
         int pageSize,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
@@ -46,6 +48,8 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
@@ -84,6 +88,8 @@ public static class PaginationHelper
         bool descending,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
@@ -126,6 +132,8 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
@@ -173,6 +181,8 @@ public static class PaginationHelper
         int pageSize,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
@@ -215,6 +225,8 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
+        PageOffset.Validate(pageNumber, pageSize);
+
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))

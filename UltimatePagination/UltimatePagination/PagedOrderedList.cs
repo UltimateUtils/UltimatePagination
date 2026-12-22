@@ -40,21 +40,6 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         }
     }
 
-    internal PagedOrderedList(
-        IEnumerable<T> sourceItems,
-        int pageNumber,
-        int pageSize,
-        Func<T, TKey> orderByKeySelector,
-        bool descending = false)
-        : this(
-            sourceItems.AsQueryable(),
-            pageNumber,
-            pageSize,
-            source => orderByKeySelector(source),
-            descending)
-    {
-    }
-
     public static IPagedList<T> Create(
         int pageNumber,
         int pageSize,
@@ -110,23 +95,6 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
 
             CurrentPageItems.AddRange(items);
         }
-    }
-
-    internal PagedOrderedList(
-        IEnumerable<TSource> sourceItems,
-        int pageNumber,
-        int pageSize,
-        Func<TSource, TKey> orderByKeySelector,
-        bool descending,
-        Func<TSource, TResult> converter)
-        : this(
-            sourceItems.AsQueryable(),
-            pageNumber,
-            pageSize,
-            source => orderByKeySelector(source),
-            descending,
-            source => converter(source))
-    {
     }
 
     public static IPagedList<TResult> Create(

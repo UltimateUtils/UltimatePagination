@@ -81,7 +81,8 @@ public static class ResponseHeaderHelper
         responseHeaders[headerOptions.XTotalPages] = totalPageCount.ToString();
         responseHeaders[headerOptions.XPageNumber] = pageNumber.ToString();
         responseHeaders[headerOptions.XPageSize] = pageSize.ToString();
-        responseHeaders[headerOptions.XHasPreviousPage] = hasPreviousPage.ToString();
-        responseHeaders[headerOptions.XHasNextPage] = hasNextPage.ToString();
+        // bool.ToString() yields "True"/"False"; use lowercase so clients can compare against "true"
+        responseHeaders[headerOptions.XHasPreviousPage] = hasPreviousPage ? "true" : "false";
+        responseHeaders[headerOptions.XHasNextPage] = hasNextPage ? "true" : "false";
     }
 }

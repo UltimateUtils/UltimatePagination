@@ -23,10 +23,23 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
-        return new PagedList<T>(
-            sourceItems,
+        if (sourceItems is IQueryable<T> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize);
+        }
+
+        (IEnumerable<T> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                null);
+
+        return PagedList<T>.Create(
             pageNumber,
-            pageSize);
+            pageSize,
+            totalItemCount,
+            currentItems);
     }
 
     public static IPagedList<TResult> Paginate<TSource, TResult>(
@@ -48,11 +61,23 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
-        return new PagedList<TSource, TResult>(
-            sourceItems,
+        if (sourceItems is IQueryable<TSource> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, source => converter(source));
+        }
+
+        (IEnumerable<TSource> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                null);
+
+        return PagedList<TSource, TResult>.Create(
             pageNumber,
             pageSize,
-            converter);
+            totalItemCount,
+            currentItems.Select(converter));
     }
 
     #endregion
@@ -81,12 +106,27 @@ public static class PaginationHelper
         Func<T, TKey> orderByKeySelector,
         bool descending)
     {
-        return new PagedOrderedList<T, TKey>(
-            sourceItems,
+        if (sourceItems is IQueryable<T> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending);
+        }
+
+        (IEnumerable<T> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelector,
+                        descending));
+
+        return PagedOrderedList<T, TKey>.Create(
             pageNumber,
             pageSize,
-            orderByKeySelector,
-            descending);
+            totalItemCount,
+            currentItems);
     }
 
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
@@ -114,13 +154,27 @@ public static class PaginationHelper
         bool descending,
         Func<TSource, TResult> converter)
     {
-        return new PagedOrderedList<TSource, TKey, TResult>(
-            sourceItems,
+        if (sourceItems is IQueryable<TSource> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending, source => converter(source));
+        }
+
+        (IEnumerable<TSource> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelector,
+                        descending));
+
+        return PagedOrderedList<TSource, TKey, TResult>.Create(
             pageNumber,
             pageSize,
-            orderByKeySelector,
-            descending,
-            converter);
+            totalItemCount,
+            currentItems.Select(converter));
     }
 
     #endregion
@@ -149,12 +203,27 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
-        return new PagedOrderedList<T, TKey>(
-            sourceItems,
+        if (sourceItems is IQueryable<T> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending);
+        }
+
+        (IEnumerable<T> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelector,
+                        descending));
+
+        return PagedOrderedList<T, TKey>.Create(
             pageNumber,
             pageSize,
-            orderByKeySelector,
-            descending);
+            totalItemCount,
+            currentItems);
     }
 
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
@@ -182,13 +251,77 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
-        return new PagedOrderedList<TSource, TKey, TResult>(
-            sourceItems,
+        if (sourceItems is IQueryable<TSource> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending, source => converter(source));
+        }
+
+        (IEnumerable<TSource> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelector,
+                        descending));
+
+        return PagedOrderedList<TSource, TKey, TResult>.Create(
             pageNumber,
             pageSize,
-            orderByKeySelector,
-            descending,
-            converter);
+            totalItemCount,
+            currentItems.Select(converter));
+    }
+
+    #endregion
+
+    #region In-memory paging
+
+    /// <summary>
+    /// Gets the items of the page and the total count, enumerating the source at most once.
+    /// The source is buffered only when its count is not available without enumerating it.
+    /// </summary>
+    private static (IEnumerable<T> PageItems, int TotalItemCount) _GetPage<T>(
+        IEnumerable<T> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Func<IEnumerable<T>, IEnumerable<T>>? order)
+    {
+        PageOffset.Validate(pageNumber, pageSize);
+
+        if (!sourceItems.TryGetNonEnumeratedCount(out int totalItemCount))
+        {
+            List<T> bufferedItems = sourceItems.ToList();
+
+            sourceItems = bufferedItems;
+            totalItemCount = bufferedItems.Count;
+        }
+
+        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
+        {
+            return ([], totalItemCount);
+        }
+
+        IEnumerable<T> items = order?.Invoke(sourceItems) ?? sourceItems;
+
+        IEnumerable<T> pageItems =
+            items
+                .Skip(skipCount)
+                .Take(pageSize);
+
+        return (pageItems, totalItemCount);
+    }
+
+    private static IEnumerable<T> _Order<T, TKey>(
+        IEnumerable<T> sourceItems,
+        Func<T, TKey> orderByKeySelector,
+        bool descending)
+    {
+        return
+            descending
+                ? sourceItems.OrderByDescending(orderByKeySelector)
+                : sourceItems.OrderBy(orderByKeySelector);
     }
 
     #endregion

@@ -99,6 +99,14 @@ public static class PaginationHelper
             descending);
     }
 
+    /// <summary>
+    /// Orders and paginates the items in memory.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="Func{T, TResult}"/> key selector cannot be translated to SQL, so if the source is
+    /// an <see cref="IQueryable{T}"/>, all of its rows are loaded before ordering.
+    /// To order on the DB side, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<T> Paginate<T, TKey>(
         this IEnumerable<T> sourceItems,
         int pageNumber,
@@ -106,11 +114,6 @@ public static class PaginationHelper
         Func<T, TKey> orderByKeySelector,
         bool descending)
     {
-        if (sourceItems is IQueryable<T> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending);
-        }
-
         (IEnumerable<T> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -146,6 +149,14 @@ public static class PaginationHelper
             converter);
     }
 
+    /// <summary>
+    /// Orders and paginates the items in memory.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="Func{T, TResult}"/> key selector cannot be translated to SQL, so if the source is
+    /// an <see cref="IQueryable{T}"/>, all of its rows are loaded before ordering.
+    /// To order on the DB side, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
         this IEnumerable<TSource> sourceItems,
         int pageNumber,
@@ -154,11 +165,6 @@ public static class PaginationHelper
         bool descending,
         Func<TSource, TResult> converter)
     {
-        if (sourceItems is IQueryable<TSource> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending, source => converter(source));
-        }
-
         (IEnumerable<TSource> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -196,6 +202,14 @@ public static class PaginationHelper
             descending);
     }
 
+    /// <summary>
+    /// Orders and paginates the items in memory.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="Func{T, TResult}"/> key selector cannot be translated to SQL, so if the source is
+    /// an <see cref="IQueryable{T}"/>, all of its rows are loaded before ordering.
+    /// To order on the DB side, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<T> Paginate<T, TKey>(
         this IEnumerable<T> sourceItems,
         Func<T, TKey> orderByKeySelector,
@@ -203,11 +217,6 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
-        if (sourceItems is IQueryable<T> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending);
-        }
-
         (IEnumerable<T> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -243,6 +252,14 @@ public static class PaginationHelper
             converter);
     }
 
+    /// <summary>
+    /// Orders and paginates the items in memory.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="Func{T, TResult}"/> key selector cannot be translated to SQL, so if the source is
+    /// an <see cref="IQueryable{T}"/>, all of its rows are loaded before ordering.
+    /// To order on the DB side, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
         this IEnumerable<TSource> sourceItems,
         Func<TSource, TKey> orderByKeySelector,
@@ -251,11 +268,6 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
-        if (sourceItems is IQueryable<TSource> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, source => orderByKeySelector(source), descending, source => converter(source));
-        }
-
         (IEnumerable<TSource> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,

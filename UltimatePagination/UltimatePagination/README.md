@@ -48,14 +48,32 @@ queryable.Paginate(pageNumber, pageSize).Convert(s => s.ToDto())
 enumerable.Paginate(pageNumber, pageSize)
 enumerable.Paginate(pageNumber, pageSize, converter)
 
-enumerable.Paginate(orderByKeySelectorExpression, descending, pageNumber, PageSize)
-enumerable.Paginate(orderByKeySelectorExpression, descending, pageNumber, PageSize, converter)
+enumerable.Paginate(orderByKeySelector, descending, pageNumber, PageSize)
+enumerable.Paginate(orderByKeySelector, descending, pageNumber, PageSize, converter)
 
-enumerable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending)
-enumerable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending, converter)
+enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending)
+enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending, converter)
 ```
 
 They work almost the same as `IQueryable<>` versions except how `converter` works: here it is a `Func<TSource, TResult>` and the projection runs in memory on the current page items.
+
+`orderByKeySelector` is an argument of type `Func<TSource, TKey>`, and the ordering also runs in memory.
+
+> **Note:** A `Func` cannot be translated to SQL. If you order an `IQueryable<>` source through these overloads, **all of its rows are loaded into memory** before ordering. This happens when the source is typed as `IEnumerable<>`, or when the key selector is passed as a `Func` variable:
+>
+> ```csharp
+> IEnumerable<Student> students = db.Students;
+> students.Paginate(pageNumber, pageSize, s => s.Name, false);    // loads all rows
+>
+> Func<Student, string> func = s => s.Name;
+> db.Students.Paginate(pageNumber, pageSize, func, false);        // loads all rows
+> ```
+>
+> To order on the DB side, keep the source typed as `IQueryable<>` and pass a lambda expression or an `Expression<Func<TSource, TKey>>` variable:
+>
+> ```csharp
+> db.Students.Paginate(pageNumber, pageSize, s => s.Name, false); // ORDER BY in SQL
+> ```
 
 ### 1.3. `.Convert<TSource, TResult>(converter)`
 

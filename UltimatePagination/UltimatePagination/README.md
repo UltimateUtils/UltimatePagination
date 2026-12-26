@@ -12,8 +12,8 @@ TotalPageCount: int     -> how many pages you have in total
 TotalItemCount: int     -> how many items you have in total
 PageNumber: int         -> current page number
 PageSize: int           -> current page size
-HasPreviousPage: bool   -> whether it's the first page or not
-HasNextPage: bool       -> whether it's the last page or not
+HasPreviousPage: bool   -> true if there is a previous page (false if PageNumber > TotalPageCount)
+HasNextPage: bool       -> true if there is a next page (false if PageNumber > TotalPageCount)
 ```
 
 ### 1.1 `.Paginate()` methods with `IQueryable<>`
@@ -56,6 +56,7 @@ enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending, conver
 ```
 
 They work almost the same as `IQueryable<>` versions except how `converter` works: here it is a `Func<TSource, TResult>` and the projection runs in memory on the current page items.
+If the source is actually an `IQueryable<>` typed as `IEnumerable<>`, the overloads without `orderByKeySelector` still page on the DB side, so only the current page is loaded.
 
 `orderByKeySelector` is an argument of type `Func<TSource, TKey>`, and the ordering also runs in memory.
 
@@ -81,7 +82,7 @@ They work almost the same as `IQueryable<>` versions except how `converter` work
 pagedList.Convert<StudentEntity, StudentDto>(s => s.ToDto());
 ```
 
-`.Convert()` method converts `IPagedList<TSource>` to `IPagedList<Result>` by applying the converter to each item.
+`.Convert()` method converts `IPagedList<TSource>` to `IPagedList<TResult>` by applying the converter to each item.
 
 
 ## 2. Response Header Helper for pagination info
@@ -130,3 +131,18 @@ Response.Headers
 ```
 
 You don't have to set all of them. If you miss some, the default keys will be used.
+
+> **Note:** Browser clients calling from another origin cannot read these headers unless your CORS policy exposes them:
+>
+> ```csharp
+> policy.WithExposedHeaders(
+>     Constants.XCurrentCount,
+>     Constants.XTotalCount,
+>     Constants.XTotalPages,
+>     Constants.XPageNumber,
+>     Constants.XPageSize,
+>     Constants.XHasPreviousPage,
+>     Constants.XHasNextPage);
+> ```
+>
+> If you changed the header keys, expose your own keys instead.

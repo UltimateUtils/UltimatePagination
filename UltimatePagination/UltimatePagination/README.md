@@ -16,6 +16,16 @@ HasPreviousPage: bool   -> true if there is a previous page (false if PageNumber
 HasNextPage: bool       -> true if there is a next page (false if PageNumber > TotalPageCount)
 ```
 
+> **Note:** `pageSize` has no upper limit. If it comes from a request, limit it in your endpoint. Otherwise a caller can load the whole table with a single request (e.g. `?pageSize=2147483647`).
+> `pageNumber` and `pageSize` less than 1 throw an `ArgumentOutOfRangeException`, so validate them as well:
+>
+> ```csharp
+> // With [ApiController], values out of range return 400 automatically
+> public IEnumerable<StudentDto> Get(
+>     [Range(1, int.MaxValue)] int pageNumber = 1,
+>     [Range(1, 100)] int pageSize = 20)
+> ```
+
 ### 1.1 `.Paginate()` methods with `IQueryable<>`
 
 `Paginate` method overloads:

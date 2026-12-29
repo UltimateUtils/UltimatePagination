@@ -23,6 +23,16 @@ queryable.PaginateAsync(pageNumber, pageSize, orderByKeySelectorExpression, desc
 queryable.PaginateAsync(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter, cancellationToken)
 ```
 
+> **Note:** `pageSize` has no upper limit. If it comes from a request, limit it in your endpoint. Otherwise a caller can load the whole table with a single request (e.g. `?pageSize=2147483647`).
+> `pageNumber` and `pageSize` less than 1 throw an `ArgumentOutOfRangeException`, so validate them as well:
+>
+> ```csharp
+> // With [ApiController], values out of range return 400 automatically
+> public async Task<IEnumerable<StudentDto>> Get(
+>     [Range(1, int.MaxValue)] int pageNumber = 1,
+>     [Range(1, 100)] int pageSize = 20)
+> ```
+
 `converter` is an argument of type `Expression<Func<TSource, TResult>>` for projection that happens on the DB side, the same as `queryable.Select()`. It is applied to the current page only, so only the columns used in the projection are fetched.
 If your conversion cannot be translated to SQL (e.g. a method call like `s => s.ToDto()`), project after paging instead with `.Convert()` (from `UltimatePagination`):
 

@@ -46,6 +46,32 @@ public abstract class PagedListBase<T> : IPagedList<T>
         return sourceItems.Count();
     }
 
+    /// <summary>
+    /// Adds the items of the page, and throws when they contradict the page size or the total count.
+    /// </summary>
+    /// <remarks>
+    /// A non-zero total count smaller than the number of items is allowed,
+    /// because rows can be inserted between the count query and the item query.
+    /// </remarks>
+    private protected void AddCurrentItems(IEnumerable<T> currentItems)
+    {
+        CurrentPageItems.AddRange(currentItems);
+
+        if (CurrentPageItems.Count > PageSize)
+        {
+            throw new ArgumentException(
+                $"The number of items ({CurrentPageItems.Count}) cannot be greater than PageSize ({PageSize}).",
+                nameof(currentItems));
+        }
+
+        if (TotalItemCount == 0 && CurrentPageItems.Count > 0)
+        {
+            throw new ArgumentException(
+                $"There cannot be any items ({CurrentPageItems.Count}) when TotalItemCount is 0.",
+                nameof(currentItems));
+        }
+    }
+
     public int Count => CurrentPageItems.Count;
 
     public T this[int index] => CurrentPageItems[index];

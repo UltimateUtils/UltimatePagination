@@ -31,6 +31,12 @@ public class PagedList<T> : PagedListBase<T>
         }
     }
 
+    /// <summary>
+    /// Creates a paged list from the items of the page that are already loaded.
+    /// </summary>
+    /// <exception cref="ArgumentException">
+    /// There are more items than the page size, or there are items although the total count is 0.
+    /// </exception>
     public static IPagedList<T> Create(
         int pageNumber,
         int pageSize,
@@ -39,10 +45,7 @@ public class PagedList<T> : PagedListBase<T>
     {
         var pagedList = new PagedList<T>(pageNumber, pageSize, totalItemCount);
 
-        if (totalItemCount > 0)
-        {
-            pagedList.CurrentPageItems.AddRange(currentItems);
-        }
+        pagedList.AddCurrentItems(currentItems);
 
         return pagedList;
     }
@@ -78,6 +81,12 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         }
     }
 
+    /// <summary>
+    /// Creates a paged list from the items of the page that are already loaded.
+    /// </summary>
+    /// <exception cref="ArgumentException">
+    /// There are more items than the page size, or there are items although the total count is 0.
+    /// </exception>
     public static IPagedList<TResult> Create(
         int pageNumber,
         int pageSize,
@@ -86,10 +95,7 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
     {
         var pagedList = new PagedList<TSource, TResult>(pageNumber, pageSize, totalItemCount);
 
-        if (totalItemCount > 0)
-        {
-            pagedList.CurrentPageItems.AddRange(currentItems);
-        }
+        pagedList.AddCurrentItems(currentItems);
 
         return pagedList;
     }

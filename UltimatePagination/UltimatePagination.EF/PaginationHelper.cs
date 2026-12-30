@@ -76,11 +76,11 @@ public static class PaginationHelper
             currentItems);
     }
 
-    #endregion
+    #endregion PaginateAsync -> PagedList
 
     #region PaginateAsync -> PagedOrderedList
 
-    public static async Task<IPagedList<T>> PaginateAsync<T, TKey>(
+    public static Task<IPagedList<T>> PaginateAsync<T, TKey>(
         this IQueryable<T> sourceItems,
         int pageNumber,
         int pageSize,
@@ -88,42 +88,16 @@ public static class PaginationHelper
         bool descending,
         CancellationToken cancellationToken = default)
     {
-        PageOffset.Validate(pageNumber, pageSize);
-
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
-        {
-            return PagedOrderedList<T, TKey>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
-        }
-
-        var currentItems =
-            descending
-                ? await sourceItems
-                    .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip(skipCount)
-                    .Take(pageSize)
-                    .ToListAsync(cancellationToken)
-                    .ConfigureAwait(false)
-                : await sourceItems
-                    .OrderBy(orderByKeySelectorExpression)
-                    .Skip(skipCount)
-                    .Take(pageSize)
-                    .ToListAsync(cancellationToken)
-                    .ConfigureAwait(false);
-
-        return PagedOrderedList<T, TKey>.Create(
+        return _PaginateOrderedAsync(
+            sourceItems,
             pageNumber,
             pageSize,
-            totalItemCount,
-            currentItems);
+            orderByKeySelectorExpression,
+            descending,
+            cancellationToken);
     }
 
-    public static async Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
+    public static Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
         this IQueryable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
@@ -132,54 +106,67 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
-        PageOffset.Validate(pageNumber, pageSize);
-
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
-        {
-            return PagedOrderedList<TSource, TKey, TResult>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
-        }
-
-        var currentItems =
-            descending
-                ? await sourceItems
-                    .OrderByDescending(orderByKeySelectorExpression)
-                    .Skip(skipCount)
-                    .Take(pageSize)
-                    .Select(converter)
-                    .ToListAsync(cancellationToken)
-                    .ConfigureAwait(false)
-                : await sourceItems
-                    .OrderBy(orderByKeySelectorExpression)
-                    .Skip(skipCount)
-                    .Take(pageSize)
-                    .Select(converter)
-                    .ToListAsync(cancellationToken)
-                    .ConfigureAwait(false);
-
-        return PagedOrderedList<TSource, TKey, TResult>.Create(
+        return _PaginateOrderedAsync(
+            sourceItems,
             pageNumber,
             pageSize,
-            totalItemCount,
-            currentItems);
+            orderByKeySelectorExpression,
+            descending,
+            converter,
+            cancellationToken);
     }
 
-    #endregion
+    #endregion PaginateAsync -> PagedOrderedList
 
     #region PaginateAsync 2 -> PagedOrderedList
 
-    public static async Task<IPagedList<T>> PaginateAsync<T, TKey>(
+    public static Task<IPagedList<T>> PaginateAsync<T, TKey>(
         this IQueryable<T> sourceItems,
         Expression<Func<T, TKey>> orderByKeySelectorExpression,
         bool descending,
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken = default)
+    {
+        return _PaginateOrderedAsync(
+            sourceItems,
+            pageNumber,
+            pageSize,
+            orderByKeySelectorExpression,
+            descending,
+            cancellationToken);
+    }
+
+    public static Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
+        this IQueryable<TSource> sourceItems,
+        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        bool descending,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<TSource, TResult>> converter,
+        CancellationToken cancellationToken = default)
+    {
+        return _PaginateOrderedAsync(
+            sourceItems,
+            pageNumber,
+            pageSize,
+            orderByKeySelectorExpression,
+            descending,
+            converter,
+            cancellationToken);
+    }
+
+    #endregion PaginateAsync 2 -> PagedOrderedList
+
+    #region private methods
+
+    private static async Task<IPagedList<T>> _PaginateOrderedAsync<T, TKey>(
+        IQueryable<T> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        bool descending,
+        CancellationToken cancellationToken)
     {
         PageOffset.Validate(pageNumber, pageSize);
 
@@ -216,14 +203,14 @@ public static class PaginationHelper
             currentItems);
     }
 
-    public static async Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
-        this IQueryable<TSource> sourceItems,
-        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
-        bool descending,
+    private static async Task<IPagedList<TResult>> _PaginateOrderedAsync<TSource, TKey, TResult>(
+        IQueryable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
+        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        bool descending,
         Expression<Func<TSource, TResult>> converter,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         PageOffset.Validate(pageNumber, pageSize);
 
@@ -262,5 +249,5 @@ public static class PaginationHelper
             currentItems);
     }
 
-    #endregion
+    #endregion private methods
 }

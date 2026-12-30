@@ -68,6 +68,8 @@ enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending, conver
 They work almost the same as `IQueryable<>` versions except how `converter` works: here it is a `Func<TSource, TResult>` and the projection runs in memory on the current page items.
 If the source is actually an `IQueryable<>` typed as `IEnumerable<>`, the overloads without `orderByKeySelector` still page on the DB side, so only the current page is loaded.
 
+> **Note:** A `Func` converter cannot be translated to SQL. If the source is an `IQueryable<>`, **all columns of the entity are fetched**, even though the overloads without `orderByKeySelector` load only the current page. To fetch only the columns you need, keep the source typed as `IQueryable<>` and pass a lambda expression or an `Expression<Func<TSource, TResult>>` variable.
+
 `orderByKeySelector` is an argument of type `Func<TSource, TKey>`, and the ordering also runs in memory.
 
 > **Note:** A `Func` cannot be translated to SQL. If you order an `IQueryable<>` source through these overloads, **all of its rows are loaded into memory** before ordering. This happens when the source is typed as `IEnumerable<>`, or when the key selector is passed as a `Func` variable:

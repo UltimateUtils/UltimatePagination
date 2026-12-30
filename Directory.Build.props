@@ -10,7 +10,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <Version>2.0.15</Version>
+        <Version>2.0.16</Version>
         <Authors>Soonil Hong</Authors>
         <Company>MySmallMapleTree</Company>
         <RepositoryUrl>https://github.com/UltimateUtils/UltimatePagination</RepositoryUrl>

@@ -37,8 +37,14 @@ queryable.PaginateAsync(pageNumber, pageSize, orderByKeySelectorExpression, desc
 If your conversion cannot be translated to SQL (e.g. a method call like `s => s.ToDto()`), project after paging instead with `.Convert()` (from `UltimatePagination`):
 
 ```csharp
-(await queryable.PaginateAsync(pageNumber, pageSize, cancellationToken)).Convert(s => s.ToDto())
+(await queryable.OrderBy(s => s.Id).PaginateAsync(pageNumber, pageSize, cancellationToken)).Convert(s => s.ToDto())
 ```
+
+> **Note:** The overloads without `orderByKeySelectorExpression` do not order anything, so order the source yourself before calling them. Without an `ORDER BY`, the DB does not guarantee the order of the rows, so an item can appear on two pages or on none:
+>
+> ```csharp
+> await db.Students.OrderBy(s => s.Id).PaginateAsync(pageNumber, pageSize, cancellationToken)
+> ```
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.
 

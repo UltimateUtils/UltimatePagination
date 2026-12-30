@@ -45,8 +45,14 @@ queryable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descendin
 If your conversion cannot be translated to SQL (e.g. a method call like `s => s.ToDto()`), project after paging instead with `.Convert()` (see 1.3):
 
 ```csharp
-queryable.Paginate(pageNumber, pageSize).Convert(s => s.ToDto())
+queryable.OrderBy(s => s.Id).Paginate(pageNumber, pageSize).Convert(s => s.ToDto())
 ```
+
+> **Note:** The overloads without `orderByKeySelectorExpression` do not order anything, so order the source yourself before calling them. Without an `ORDER BY`, the DB does not guarantee the order of the rows, so an item can appear on two pages or on none:
+>
+> ```csharp
+> db.Students.OrderBy(s => s.Id).Paginate(pageNumber, pageSize)
+> ```
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.
 
@@ -104,6 +110,31 @@ pagedList.Convert<StudentEntity, StudentDto>(s => s.ToDto());
 
 `.Convert()` method converts `IPagedList<TSource>` to `IPagedList<TResult>` by applying the converter to each item.
 
+### 1.4. `.Wrap()`
+
+`IPagedList<T>` is serialized to JSON as a plain array, so the pagination info is not included in the response body.
+If you want it in the body instead of the response headers, use `.Wrap()` to get a `PagedListWrapper<T>` object:
+
+```csharp
+return pagedList.Wrap();
+```
+
+With the default JSON options of ASP.NET Core, it is serialized as follows:
+
+```json
+{
+  "totalPageCount": 2,
+  "totalItemCount": 3,
+  "pageNumber": 1,
+  "pageSize": 2,
+  "hasPreviousPage": false,
+  "hasNextPage": true,
+  "items": ["a", "b"]
+}
+```
+
+A .NET client can deserialize the response body to `PagedListWrapper<T>` as well.
+
 
 ## 2. Response Header Helper for pagination info
 
@@ -121,6 +152,8 @@ var ret = pagedList.SettingPaginationHeaders(Response.Headers);
 // ret -> IPagedList<T> type
 return ret;
 ```
+
+Both methods also work with `PagedListWrapper<T>` (see 1.4).
 
 The methods above set the following headers:
 ```csharp

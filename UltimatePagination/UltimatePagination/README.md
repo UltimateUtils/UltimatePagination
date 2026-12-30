@@ -50,6 +50,14 @@ queryable.Paginate(pageNumber, pageSize).Convert(s => s.ToDto())
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.
 
+> **Note:** Order by a unique key. If several rows have the same key (e.g. `s => s.Name`), the DB does not guarantee their order, so an item can appear on two pages or on none.
+> These overloads take a single key and replace any ordering already applied to the source, so calling `.OrderBy()` before them does not help.
+> To order by a non-unique key, order the source yourself with a unique key as the last one, and use the overloads without `orderByKeySelectorExpression`:
+>
+> ```csharp
+> db.Students.OrderBy(s => s.Name).ThenBy(s => s.Id).Paginate(pageNumber, pageSize)
+> ```
+
 ### 1.2. `.Paginate()` methods with `IEnumerable<>`
 
 `Paginate` method overloads:
@@ -85,7 +93,7 @@ If the source is actually an `IQueryable<>` typed as `IEnumerable<>`, the overlo
 > To order on the DB side, keep the source typed as `IQueryable<>` and pass a lambda expression or an `Expression<Func<TSource, TKey>>` variable:
 >
 > ```csharp
-> db.Students.Paginate(pageNumber, pageSize, s => s.Name, false); // ORDER BY in SQL
+> db.Students.Paginate(pageNumber, pageSize, s => s.Id, false);   // ORDER BY in SQL
 > ```
 
 ### 1.3. `.Convert<TSource, TResult>(converter)`

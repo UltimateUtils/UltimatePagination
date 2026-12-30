@@ -41,3 +41,11 @@ If your conversion cannot be translated to SQL (e.g. a method call like `s => s.
 ```
 
 `orderByKeySelectorExpression` is an argument of type `Expression<Func<TSource, TKey>>` to select the `OrderBy` property. You can use lambda expression for that.
+
+> **Note:** Order by a unique key. If several rows have the same key (e.g. `s => s.Name`), the DB does not guarantee their order, so an item can appear on two pages or on none.
+> These overloads take a single key and replace any ordering already applied to the source, so calling `.OrderBy()` before them does not help.
+> To order by a non-unique key, order the source yourself with a unique key as the last one, and use the overloads without `orderByKeySelectorExpression`:
+>
+> ```csharp
+> await db.Students.OrderBy(s => s.Name).ThenBy(s => s.Id).PaginateAsync(pageNumber, pageSize, cancellationToken)
+> ```

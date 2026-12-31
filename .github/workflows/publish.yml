@@ -1,0 +1,66 @@
+# Publishes the packages to NuGet when a version tag (e.g. v10.0.1) is pushed.
+# GitHub runs the copy of this file in the tagged commit, so keep it the same on every branch.
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # To get a short-lived API key from NuGet (Trusted Publishing).
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The branches are needed to check where the tag is.
+
+      # The newest SDK on every branch: it builds the older target frameworks, too,
+      # and the .NET 8 SDK cannot open .slnx files.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Check the tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          project_version="$(dotnet msbuild UltimatePagination/UltimatePagination/UltimatePagination.csproj -getProperty:Version)"
+          if [[ "$version" != "$project_version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in Directory.Build.props is $project_version."
+            exit 1
+          fi
+
+          # The newest major version has no release branch yet and is released from main.
+          branch="origin/release/${version%%.*}.x"
+          git rev-parse --verify --quiet "$branch" > /dev/null || branch=origin/main
+          if ! git merge-base --is-ancestor HEAD "$branch"; then
+            echo "::error::$GITHUB_REF_NAME is not on $branch."
+            exit 1
+          fi
+
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Pack
+        run: dotnet pack UltimatePagination.slnx -c Release -o .artifacts
+
+      - name: Log in to NuGet
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: >
+          dotnet nuget push ".artifacts/*.$VERSION.nupkg"
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate

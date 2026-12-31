@@ -3,7 +3,7 @@
     <PropertyGroup>
         <!-- The .NET version, which is also the major version of the packages.
              Each branch has its own; the rest of this file is the same on all of them. -->
-        <DotNetMajor>11</DotNetMajor>
+        <DotNetMajor>9</DotNetMajor>
     </PropertyGroup>
 
     <PropertyGroup>

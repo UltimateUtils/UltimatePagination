@@ -88,6 +88,15 @@ public class PagedListTests
                 .With.Property(nameof(ArgumentException.ParamName)).EqualTo("currentItems"));
     }
 
+    [TestCaseSource(nameof(CreateMethods))]
+    public void Create_NullItems_Throws(CreateMethod create)
+    {
+        Assert.That(
+            () => create(1, 2, 1, null!),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo("currentItems"));
+    }
+
     // Rows can be inserted between the count query and the item query.
     [TestCaseSource(nameof(CreateMethods))]
     public void Create_MoreItemsThanTotalItemCount_IsAllowed(CreateMethod create)

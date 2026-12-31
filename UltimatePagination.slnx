@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/UltimatePagination.EF.UnitTests/UltimatePagination.EF.UnitTests.csproj" />
+    <Project Path="Tests/UltimatePagination.UnitTests/UltimatePagination.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/UltimatePagination/">
     <Project Path="UltimatePagination/UltimatePagination.Abstraction/UltimatePagination.Abstraction.csproj" />
     <Project Path="UltimatePagination/UltimatePagination.EF/UltimatePagination.EF.csproj" />

@@ -12,6 +12,8 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+
         return new PagedList<T>(
             sourceItems,
             pageNumber,
@@ -23,6 +25,8 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+
         if (sourceItems is IQueryable<T> queryable)
         {
             return queryable.Paginate(pageNumber, pageSize);
@@ -48,6 +52,9 @@ public static class PaginationHelper
         int pageSize,
         Expression<Func<TSource, TResult>> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(converter);
+
         return new PagedList<TSource, TResult>(
             sourceItems,
             pageNumber,
@@ -61,6 +68,9 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(converter);
+
         if (sourceItems is IQueryable<TSource> queryable)
         {
             return queryable.Paginate(pageNumber, pageSize, source => converter(source));
@@ -91,6 +101,9 @@ public static class PaginationHelper
         Expression<Func<T, TKey>> orderByKeySelectorExpression,
         bool descending)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+
         return new PagedOrderedList<T, TKey>(
             sourceItems,
             pageNumber,
@@ -114,6 +127,9 @@ public static class PaginationHelper
         Func<T, TKey> orderByKeySelector,
         bool descending)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelector);
+
         (IEnumerable<T> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -140,6 +156,10 @@ public static class PaginationHelper
         bool descending,
         Expression<Func<TSource, TResult>> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+        ArgumentNullException.ThrowIfNull(converter);
+
         return new PagedOrderedList<TSource, TKey, TResult>(
             sourceItems,
             pageNumber,
@@ -165,6 +185,10 @@ public static class PaginationHelper
         bool descending,
         Func<TSource, TResult> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelector);
+        ArgumentNullException.ThrowIfNull(converter);
+
         (IEnumerable<TSource> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -194,6 +218,9 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+
         return new PagedOrderedList<T, TKey>(
             sourceItems,
             pageNumber,
@@ -217,6 +244,9 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelector);
+
         (IEnumerable<T> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,
@@ -243,6 +273,10 @@ public static class PaginationHelper
         int pageSize,
         Expression<Func<TSource, TResult>> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+        ArgumentNullException.ThrowIfNull(converter);
+
         return new PagedOrderedList<TSource, TKey, TResult>(
             sourceItems,
             pageNumber,
@@ -268,6 +302,10 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelector);
+        ArgumentNullException.ThrowIfNull(converter);
+
         (IEnumerable<TSource> currentItems, int totalItemCount) =
             _GetPage(
                 sourceItems,

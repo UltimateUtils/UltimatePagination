@@ -45,6 +45,17 @@ public class PaginateTests : PaginationTestsBase
         AssertCountAndPageQueries();
     }
 
+    // Some databases cannot run another query (e.g. by lazy loading) while a data reader is open.
+    [Test]
+    public void Paginate_QueryableAsEnumerable_Converter_RunsAfterReaderIsClosed()
+    {
+        IEnumerable<Student> students = Db.Students.OrderBy(s => s.Name);
+
+        var openReaderCounts = students.Paginate(2, 2, _ => OpenReaderCount);
+
+        AssertSecondPage(openReaderCounts, 0, 0);
+    }
+
     // A Func cannot be translated to SQL, as described in the README.
     [Test]
     public void Paginate_FuncKeySelector_LoadsAllRows()

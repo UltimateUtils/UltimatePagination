@@ -18,6 +18,11 @@ public abstract class PaginationTestsBase
     /// </summary>
     protected List<string> Queries => _queryRecorder.Queries;
 
+    /// <summary>
+    /// Number of data readers that are currently open
+    /// </summary>
+    protected int OpenReaderCount => _queryRecorder.OpenReaderCount;
+
     [SetUp]
     public void SetUp()
     {

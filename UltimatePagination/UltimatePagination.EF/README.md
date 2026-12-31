@@ -2,6 +2,10 @@
 
 ---
 
+Install the major version that matches your .NET version: 8.x for .NET 8, 9.x for .NET 9, 10.x for .NET 10, and 11.x for .NET 11.
+
+---
+
 Includes all the features from [`UltimatePagination`](https://www.nuget.org/packages/UltimatePagination) since this package has a reference to it.
 Please check the README of the package for details.
 

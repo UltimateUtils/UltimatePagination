@@ -2,6 +2,10 @@
 
 ---
 
+Install the major version that matches your .NET version: 8.x for .NET 8, 9.x for .NET 9, 10.x for .NET 10, and 11.x for .NET 11.
+
+---
+
 ## 1. Paginate Helper Methods
 
 Use `.Paginate()` helper methods to get `IPagedList<>` object, which you can return from your endpoint to the caller expecting `IEnumerable<>`.

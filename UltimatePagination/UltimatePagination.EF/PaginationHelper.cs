@@ -14,6 +14,8 @@ public static class PaginationHelper
         int pageSize,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+
         PageOffset.Validate(pageNumber, pageSize);
 
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -48,6 +50,9 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(converter);
+
         PageOffset.Validate(pageNumber, pageSize);
 
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -168,6 +173,9 @@ public static class PaginationHelper
         bool descending,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+
         PageOffset.Validate(pageNumber, pageSize);
 
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -212,6 +220,10 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+        ArgumentNullException.ThrowIfNull(converter);
+
         PageOffset.Validate(pageNumber, pageSize);
 
         int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);

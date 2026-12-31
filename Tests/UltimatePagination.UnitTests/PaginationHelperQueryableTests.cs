@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using UltimatePagination.Abstraction;
 
 namespace UltimatePagination.UnitTests;
@@ -114,7 +115,42 @@ public class PaginationHelperQueryableTests
         }
     }
 
+    // Page 9 is after the last page, where the converter and the key selector are not used.
+    [TestCase(1)]
+    [TestCase(9)]
+    public void Paginate_NullArguments_Throws(int pageNumber)
+    {
+        IQueryable<Student> noSource = null!;
+        Expression<Func<Student, int>> noKey = null!;
+        Expression<Func<Student, string>> noConverter = null!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var paginate in Overloads)
+            {
+                _AssertArgumentNull(() => paginate(noSource, pageNumber, 2), "sourceItems");
+            }
+
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noConverter), "converter");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, s => s.Id, false, noConverter), "converter");
+            _AssertArgumentNull(() => Students.Paginate(s => s.Id, false, pageNumber, 2, noConverter), "converter");
+
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false, s => s.Name), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2, s => s.Name), "orderByKeySelectorExpression");
+        }
+    }
+
     #region private
+
+    private static void _AssertArgumentNull(Func<object> action, string paramName)
+    {
+        Assert.That(
+            () => action(),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+    }
 
     // All overloads, with the results converted to the same type.
     private static readonly Func<IQueryable<Student>, int, int, IPagedList<object>>[] Overloads =

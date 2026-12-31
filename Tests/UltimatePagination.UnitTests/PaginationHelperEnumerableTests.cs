@@ -169,7 +169,42 @@ public class PaginationHelperEnumerableTests
         }
     }
 
+    // Page 9 is after the last page, where the converter and the key selector are not used.
+    [TestCase(1)]
+    [TestCase(9)]
+    public void Paginate_NullArguments_Throws(int pageNumber)
+    {
+        IEnumerable<Student> noSource = null!;
+        Func<Student, int> noKey = null!;
+        Func<Student, string> noConverter = null!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var paginate in Overloads)
+            {
+                _AssertArgumentNull(() => paginate(noSource, pageNumber, 2), "sourceItems");
+            }
+
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noConverter), "converter");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, s => s.Id, false, noConverter), "converter");
+            _AssertArgumentNull(() => Students.Paginate(s => s.Id, false, pageNumber, 2, noConverter), "converter");
+
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false), "orderByKeySelector");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false, s => s.Name), "orderByKeySelector");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2), "orderByKeySelector");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2, s => s.Name), "orderByKeySelector");
+        }
+    }
+
     #region private
+
+    private static void _AssertArgumentNull(Func<object> action, string paramName)
+    {
+        Assert.That(
+            () => action(),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+    }
 
     // All overloads, with the results converted to the same type.
     private static readonly Func<IEnumerable<Student>, int, int, IPagedList<object>>[] Overloads =

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using UltimatePagination.Abstraction;
 
 namespace UltimatePagination.UnitTests;
 
@@ -25,6 +26,27 @@ public class ConvertAndWrapTests
             Assert.That(converted, Is.Empty);
             Assert.That(converted.TotalItemCount, Is.Zero);
         }
+    }
+
+    [Test]
+    public void Convert_NullArguments_Throws()
+    {
+        IPagedList<int> noPagedList = null!;
+        Func<int, string> noConverter = null!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            _AssertArgumentNull(() => noPagedList.Convert(i => i.ToString()), "pagedList");
+            _AssertArgumentNull(() => PagedList<int>.Create(1, 2, 1, [1]).Convert(noConverter), "converter");
+        }
+    }
+
+    [Test]
+    public void Wrap_NullPagedList_Throws()
+    {
+        IPagedList<int> noPagedList = null!;
+
+        _AssertArgumentNull(() => noPagedList.Wrap(), "pagedList");
     }
 
     [Test]
@@ -74,4 +96,16 @@ public class ConvertAndWrapTests
 
         Assert.That(deserialized, Is.EqualTo(wrapper).UsingPropertiesComparer());
     }
+
+    #region private
+
+    private static void _AssertArgumentNull(Action action, string paramName)
+    {
+        Assert.That(
+            () => action(),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+    }
+
+    #endregion
 }

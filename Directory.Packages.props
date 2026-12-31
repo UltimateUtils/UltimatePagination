@@ -23,6 +23,8 @@
         <PackageVersion Include="NUnit" Version="5.0.0"/>
         <PackageVersion Include="NUnit.Analyzers" Version="4.15.0"/>
         <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0"/>
+        <!-- EF Core 10.0.0 brings 2.1.11, which has a known vulnerability (GHSA-2m69-gcr7-jv3q). -->
+        <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14"/>
     </ItemGroup>
 
 </Project>

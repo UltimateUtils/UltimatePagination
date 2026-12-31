@@ -38,11 +38,11 @@ HasNextPage: bool       -> true if there is a next page (false if PageNumber > T
 queryable.Paginate(pageNumber, pageSize)
 queryable.Paginate(pageNumber, pageSize, converter)
 
-queryable.Paginate(orderByKeySelectorExpression, descending, pageNumber, PageSize)
-queryable.Paginate(orderByKeySelectorExpression, descending, pageNumber, PageSize, converter)
+queryable.Paginate(orderByKeySelectorExpression, descending, pageNumber, pageSize)
+queryable.Paginate(orderByKeySelectorExpression, descending, pageNumber, pageSize, converter)
 
-queryable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending)
-queryable.Paginate(pageNumber, PageSize, orderByKeySelectorExpression, descending, converter)
+queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending)
+queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter)
 ```
 
 `converter` is an argument of type `Expression<Func<TSource, TResult>>` for projection that happens on the DB side, the same as `queryable.Select()`. It is applied to the current page only, so only the columns used in the projection are fetched.
@@ -76,11 +76,11 @@ queryable.OrderBy(s => s.Id).Paginate(pageNumber, pageSize).Convert(s => s.ToDto
 enumerable.Paginate(pageNumber, pageSize)
 enumerable.Paginate(pageNumber, pageSize, converter)
 
-enumerable.Paginate(orderByKeySelector, descending, pageNumber, PageSize)
-enumerable.Paginate(orderByKeySelector, descending, pageNumber, PageSize, converter)
+enumerable.Paginate(orderByKeySelector, descending, pageNumber, pageSize)
+enumerable.Paginate(orderByKeySelector, descending, pageNumber, pageSize, converter)
 
-enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending)
-enumerable.Paginate(pageNumber, PageSize, orderByKeySelector, descending, converter)
+enumerable.Paginate(pageNumber, pageSize, orderByKeySelector, descending)
+enumerable.Paginate(pageNumber, pageSize, orderByKeySelector, descending, converter)
 ```
 
 They work almost the same as `IQueryable<>` versions except how `converter` works: here it is a `Func<TSource, TResult>` and the projection runs in memory on the current page items.

@@ -73,7 +73,9 @@ public static class PaginationHelper
 
         if (sourceItems is IQueryable<TSource> queryable)
         {
-            return queryable.Paginate(pageNumber, pageSize, source => converter(source));
+            // Convert after the page is loaded: inside the query, the converter would run while the data reader is open,
+            // and fail on some databases if it runs another query (e.g. by lazy loading).
+            return queryable.Paginate(pageNumber, pageSize).Convert(converter);
         }
 
         (IEnumerable<TSource> currentItems, int totalItemCount) =

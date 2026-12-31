@@ -23,11 +23,44 @@ internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : D
 internal sealed record Student(int Id, string Name);
 
 /// <summary>
-/// Records the SQL of the queries.
+/// Records the SQL of the queries and counts the open data readers.
 /// </summary>
 internal sealed class QueryRecorder : DbCommandInterceptor
 {
     public List<string> Queries { get; } = [];
+
+    public int OpenReaderCount { get; private set; }
+
+    public override DbDataReader ReaderExecuted(
+        DbCommand command,
+        CommandExecutedEventData eventData,
+        DbDataReader result)
+    {
+        OpenReaderCount++;
+
+        return result;
+    }
+
+    public override ValueTask<DbDataReader> ReaderExecutedAsync(
+        DbCommand command,
+        CommandExecutedEventData eventData,
+        DbDataReader result,
+        CancellationToken cancellationToken = default)
+    {
+        OpenReaderCount++;
+
+        return ValueTask.FromResult(result);
+    }
+
+    public override InterceptionResult DataReaderDisposing(
+        DbCommand command,
+        DataReaderDisposingEventData eventData,
+        InterceptionResult result)
+    {
+        OpenReaderCount--;
+
+        return result;
+    }
 
     public override InterceptionResult<DbDataReader> ReaderExecuting(
         DbCommand command,

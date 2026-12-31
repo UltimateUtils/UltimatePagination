@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using UltimatePagination.Abstraction;
 
@@ -139,7 +140,45 @@ public class PaginateAsyncTests : PaginationTestsBase
             Throws.InstanceOf<OperationCanceledException>());
     }
 
+    // Page 9 is after the last page, where the converter and the key selector are not used.
+    [TestCase(1)]
+    [TestCase(9)]
+    public void PaginateAsync_NullArguments_Throws(int pageNumber)
+    {
+        IQueryable<Student> noSource = null!;
+        Expression<Func<Student, int>> noKey = null!;
+        Expression<Func<Student, string>> noConverter = null!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var testCase in Overloads())
+            {
+                var paginate = (Overload)testCase.Arguments[0]!;
+                _AssertArgumentNull(() => paginate(noSource, pageNumber, 2, default), "sourceItems");
+            }
+
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(pageNumber, 2, noConverter), "converter");
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(pageNumber, 2, s => s.Id, false, noConverter), "converter");
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(s => s.Id, false, pageNumber, 2, noConverter), "converter");
+
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(pageNumber, 2, noKey, false), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(pageNumber, 2, noKey, false, s => s.Name), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(noKey, false, pageNumber, 2), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Db.Students.PaginateAsync(noKey, false, pageNumber, 2, s => s.Name), "orderByKeySelectorExpression");
+
+            Assert.That(Queries, Is.Empty);
+        }
+    }
+
     #region private
+
+    private static void _AssertArgumentNull(Func<Task> action, string paramName)
+    {
+        Assert.That(
+            async () => await action(),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+    }
 
     private delegate Task<IPagedList<string>> Overload(
         IQueryable<Student> source,

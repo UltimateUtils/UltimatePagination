@@ -55,6 +55,8 @@ public abstract class PagedListBase<T> : IPagedList<T>
     /// </remarks>
     private protected void AddCurrentItems(IEnumerable<T> currentItems)
     {
+        ArgumentNullException.ThrowIfNull(currentItems);
+
         CurrentPageItems.AddRange(currentItems);
 
         if (CurrentPageItems.Count > PageSize)

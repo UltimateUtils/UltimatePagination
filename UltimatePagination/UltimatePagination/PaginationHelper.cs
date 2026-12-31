@@ -382,6 +382,8 @@ public static class PaginationHelper
 
     public static PagedListWrapper<T> Wrap<T>(this IPagedList<T> pagedList)
     {
+        ArgumentNullException.ThrowIfNull(pagedList);
+
         return new PagedListWrapper<T>
         {
             TotalPageCount = pagedList.TotalPageCount,
@@ -402,6 +404,9 @@ public static class PaginationHelper
         this IPagedList<TSource> pagedList,
         Func<TSource, TResult> converter)
     {
+        ArgumentNullException.ThrowIfNull(pagedList);
+        ArgumentNullException.ThrowIfNull(converter);
+
         return PagedList<TResult>.Create(
             pagedList.PageNumber,
             pagedList.PageSize,

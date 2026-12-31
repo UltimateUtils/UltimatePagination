@@ -119,7 +119,36 @@ public class ResponseHeaderHelperTests
         Assert.That(_headers["other"].ToString(), Is.EqualTo("value"));
     }
 
+    [Test]
+    public void NullArguments_Throws()
+    {
+        IHeaderDictionary noHeaders = null!;
+        IPagedList<string> noPagedList = null!;
+        PagedListWrapper<string> noWrapper = null!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            _AssertArgumentNull(() => noHeaders.SetPaginationHeaders(LastPage), "responseHeaders");
+            _AssertArgumentNull(() => noHeaders.SetPaginationHeaders(LastPage.Wrap()), "responseHeaders");
+            _AssertArgumentNull(() => LastPage.SettingPaginationHeaders(noHeaders), "responseHeaders");
+            _AssertArgumentNull(() => LastPage.Wrap().SettingPaginationHeaders(noHeaders), "responseHeaders");
+
+            _AssertArgumentNull(() => _headers.SetPaginationHeaders(noPagedList), "pagedList");
+            _AssertArgumentNull(() => _headers.SetPaginationHeaders(noWrapper), "pagedList");
+            _AssertArgumentNull(() => noPagedList.SettingPaginationHeaders(_headers), "pagedList");
+            _AssertArgumentNull(() => noWrapper.SettingPaginationHeaders(_headers), "pagedList");
+        }
+    }
+
     #region private
+
+    private static void _AssertArgumentNull(Action action, string paramName)
+    {
+        Assert.That(
+            () => action(),
+            Throws.TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+    }
 
     private Dictionary<string, string> _GetHeaders()
     {

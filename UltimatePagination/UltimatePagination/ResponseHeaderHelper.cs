@@ -20,6 +20,9 @@ public static class ResponseHeaderHelper
         IPagedList<T> pagedList,
         Action<HeaderOptions>? action = null)
     {
+        ArgumentNullException.ThrowIfNull(responseHeaders);
+        ArgumentNullException.ThrowIfNull(pagedList);
+
         _SetHeaders(
             responseHeaders,
             action,
@@ -47,6 +50,9 @@ public static class ResponseHeaderHelper
         PagedListWrapper<T> pagedList,
         Action<HeaderOptions>? action = null)
     {
+        ArgumentNullException.ThrowIfNull(responseHeaders);
+        ArgumentNullException.ThrowIfNull(pagedList);
+
         _SetHeaders(
             responseHeaders,
             action,

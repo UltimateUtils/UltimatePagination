@@ -23,9 +23,14 @@ jobs:
 
       # The newest SDK on every branch: it builds the older target frameworks, too,
       # and the .NET 8 SDK cannot open .slnx files.
+      # The older ones are for their runtimes, which the tests on the release branches need.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
 
       - name: Check the tag
         shell: bash
@@ -46,6 +51,9 @@ jobs:
           fi
 
           echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: dotnet test UltimatePagination.slnx -c Release
 
       - name: Pack
         run: dotnet pack UltimatePagination.slnx -c Release -o .artifacts

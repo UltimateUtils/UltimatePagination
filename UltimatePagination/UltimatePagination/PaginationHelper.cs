@@ -63,21 +63,27 @@ public static class PaginationHelper
     }
 
     /// <summary>
-    /// Paginates and converts the items: on the DB side if the source is an <see cref="IQueryable{T}"/>, otherwise in memory.
-    /// To convert with a <see cref="Func{T, TResult}"/>, call <see cref="Convert{TSource, TResult}"/> after paging.
+    /// Paginates the items: on the DB side if the source is an <see cref="IQueryable{T}"/>, otherwise in memory.
+    /// The converter always runs in memory, on the items of the page only.
     /// </summary>
+    /// <remarks>
+    /// If the source is an <see cref="IQueryable{T}"/>, all columns of the page are fetched.
+    /// To fetch only the columns you need, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<TResult> Paginate<TSource, TResult>(
         this IEnumerable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
-        Expression<Func<TSource, TResult>> converter)
+        Func<TSource, TResult> converter)
     {
         ArgumentNullException.ThrowIfNull(sourceItems);
         ArgumentNullException.ThrowIfNull(converter);
 
         if (sourceItems is IQueryable<TSource> queryable)
         {
-            return queryable.Paginate(pageNumber, pageSize, converter);
+            // Convert after the page is loaded: inside the query, the converter would run while the data reader is open,
+            // and fail on some databases if it runs another query (e.g. by lazy loading).
+            return queryable.Paginate(pageNumber, pageSize).Convert(converter);
         }
 
         (IEnumerable<TSource> currentItems, int totalItemCount) =
@@ -91,7 +97,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter.Compile()));
+            currentItems.Select(converter));
     }
 
     #endregion
@@ -175,14 +181,19 @@ public static class PaginationHelper
 
     /// <summary>
     /// Orders and paginates the items: on the DB side if the source is an <see cref="IQueryable{T}"/>, otherwise in memory.
+    /// The converter always runs in memory, on the items of the page only.
     /// </summary>
+    /// <remarks>
+    /// If the source is an <see cref="IQueryable{T}"/>, all columns of the page are fetched.
+    /// To fetch only the columns you need, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
         this IEnumerable<TSource> sourceItems,
         int pageNumber,
         int pageSize,
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
-        Expression<Func<TSource, TResult>> converter)
+        Func<TSource, TResult> converter)
     {
         ArgumentNullException.ThrowIfNull(sourceItems);
         ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
@@ -190,7 +201,7 @@ public static class PaginationHelper
 
         if (sourceItems is IQueryable<TSource> queryable)
         {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter);
+            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending).Convert(converter);
         }
 
         (IEnumerable<TSource> currentItems, int totalItemCount) =
@@ -208,7 +219,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter.Compile()));
+            currentItems.Select(converter));
     }
 
     #endregion
@@ -292,14 +303,19 @@ public static class PaginationHelper
 
     /// <summary>
     /// Orders and paginates the items: on the DB side if the source is an <see cref="IQueryable{T}"/>, otherwise in memory.
+    /// The converter always runs in memory, on the items of the page only.
     /// </summary>
+    /// <remarks>
+    /// If the source is an <see cref="IQueryable{T}"/>, all columns of the page are fetched.
+    /// To fetch only the columns you need, call the <see cref="IQueryable{T}"/> overload with an expression.
+    /// </remarks>
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
         this IEnumerable<TSource> sourceItems,
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
         int pageNumber,
         int pageSize,
-        Expression<Func<TSource, TResult>> converter)
+        Func<TSource, TResult> converter)
     {
         ArgumentNullException.ThrowIfNull(sourceItems);
         ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
@@ -307,7 +323,7 @@ public static class PaginationHelper
 
         if (sourceItems is IQueryable<TSource> queryable)
         {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter);
+            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending).Convert(converter);
         }
 
         (IEnumerable<TSource> currentItems, int totalItemCount) =
@@ -325,7 +341,7 @@ public static class PaginationHelper
             pageNumber,
             pageSize,
             totalItemCount,
-            currentItems.Select(converter.Compile()));
+            currentItems.Select(converter));
     }
 
     #endregion

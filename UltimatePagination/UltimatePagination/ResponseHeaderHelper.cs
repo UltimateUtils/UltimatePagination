@@ -52,6 +52,8 @@ public static class ResponseHeaderHelper
     {
         ArgumentNullException.ThrowIfNull(responseHeaders);
         ArgumentNullException.ThrowIfNull(pagedList);
+        // Items can be null despite its type, e.g. when deserialized from JSON with "items": null.
+        ArgumentNullException.ThrowIfNull(pagedList.Items);
 
         _SetHeaders(
             responseHeaders,

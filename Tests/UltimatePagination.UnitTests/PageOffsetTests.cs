@@ -63,12 +63,16 @@ public class PageOffsetTests
         }
     }
 
-    [TestCase(1, 0)]
-    [TestCase(1, -1)]
-    [TestCase(0, 10)] // The offset is negative.
-    public void TryGetSkipCount_NoItemsOrInvalidPage_ReturnsFalse(int pageNumber, int totalItemCount)
+    [TestCase(1, 10, 0)]
+    [TestCase(1, 10, -1)]
+    [TestCase(0, 10, 10)]
+    [TestCase(1, 0, 10)]
+    [TestCase(1, -5, 10)]
+    [TestCase(0, -5, 10)] // The product of the two negative factors is positive.
+    [TestCase(int.MinValue, int.MinValue, int.MaxValue)]
+    public void TryGetSkipCount_NoItemsOrInvalidPage_ReturnsFalse(int pageNumber, int pageSize, int totalItemCount)
     {
-        bool result = PageOffset.TryGetSkipCount(pageNumber, 10, totalItemCount, out int skipCount);
+        bool result = PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount);
 
         using (Assert.EnterMultipleScope())
         {

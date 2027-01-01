@@ -48,17 +48,17 @@ public class PaginateTests : PaginationTestsBase
     }
 
     [Test]
-    public void Paginate_QueryableAsEnumerable_Converter_SelectsOnlyUsedColumns()
+    public void Paginate_Queryable_Converter_SelectsOnlyUsedColumns()
     {
-        IEnumerable<Student> students = Db.Students.OrderBy(s => s.Name);
-
-        students.Paginate(2, 2, s => s.Name);
-        students.Paginate(2, 2, s => s.Name, false, s => s.Name);
+        Db.Students.OrderBy(s => s.Name).Paginate(2, 2, s => s.Name);
+        Db.Students.Paginate(2, 2, s => s.Name, false, s => s.Name);
+        Db.Students.Paginate(s => s.Name, false, 2, 2, s => s.Name);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Queries[1], Does.Not.Contain("\"Id\""));
             Assert.That(Queries[3], Does.Not.Contain("\"Id\""));
+            Assert.That(Queries[5], Does.Not.Contain("\"Id\""));
         }
     }
 
@@ -105,21 +105,45 @@ public class PaginateTests : PaginationTestsBase
 
     // Some databases cannot run another query (e.g. by lazy loading) while a data reader is open.
     [Test]
-    public void Paginate_Convert_RunsAfterReaderIsClosed()
+    public void Paginate_FuncConverter_RunsAfterReaderIsClosed()
     {
-        var openReaderCounts = Db.Students.OrderBy(s => s.Name).Paginate(2, 2).Convert(_ => OpenReaderCount);
+        IEnumerable<Student> students = Db.Students.OrderBy(s => s.Name);
 
-        AssertSecondPage(openReaderCounts, 0, 0);
+        using (Assert.EnterMultipleScope())
+        {
+            AssertSecondPage(students.Paginate(2, 2).Convert(_ => OpenReaderCount), 0, 0);
+            AssertSecondPage(students.Paginate(2, 2, _ => OpenReaderCount), 0, 0);
+            AssertSecondPage(students.Paginate(2, 2, s => s.Name, false, _ => OpenReaderCount), 0, 0);
+            AssertSecondPage(students.Paginate(s => s.Name, false, 2, 2, _ => OpenReaderCount), 0, 0);
+        }
     }
 
-    // A method group cannot be passed to Paginate(), as described in the README.
+    // A method group or a Func variable chooses the IEnumerable overload, which must not load all rows.
     [Test]
-    public void Paginate_Ordered_ConvertWithMethodGroup_PagesInDatabase()
+    public void Paginate_Queryable_FuncConverter_PagesInDatabase()
     {
-        var pagedList = Db.Students.Paginate(2, 2, s => s.Name, false).Convert(_GetId);
+        Func<Student, int> getId = _GetId;
 
-        AssertSecondPage(pagedList, 1, 4);
-        AssertCountAndPageQueries();
+        Func<IPagedList<int>>[] overloads =
+        [
+            () => Db.Students.OrderBy(s => s.Name).Paginate(2, 2, _GetId),
+            () => Db.Students.OrderBy(s => s.Name).Paginate(2, 2, getId),
+            () => Db.Students.Paginate(2, 2, s => s.Name, false, _GetId),
+            () => Db.Students.Paginate(2, 2, s => s.Name, false, getId),
+            () => Db.Students.Paginate(s => s.Name, false, 2, 2, _GetId),
+            () => Db.Students.Paginate(s => s.Name, false, 2, 2, getId),
+        ];
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var paginate in overloads)
+            {
+                Queries.Clear();
+
+                AssertSecondPage(paginate(), 1, 4);
+                AssertCountAndPageQueries();
+            }
+        }
     }
 
     private static int _GetId(Student student)

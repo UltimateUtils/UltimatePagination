@@ -149,25 +149,23 @@ public class PaginationHelperEnumerableTests
     {
         List<int> convertedIds = [];
 
-        // An expression tree cannot call a local function, but it can call a delegate.
-        Func<Student, string> convert =
-            student =>
-            {
-                convertedIds.Add(student.Id);
-                return student.Name;
-            };
+        string Convert(Student student)
+        {
+            convertedIds.Add(student.Id);
+            return student.Name;
+        }
 
         using (Assert.EnterMultipleScope())
         {
-            Students.Paginate(2, 2, s => convert(s));
+            Students.Paginate(2, 2, Convert);
             Assert.That(convertedIds, Is.EqualTo(new[] { 5, 2 }));
 
             convertedIds.Clear();
-            Students.Paginate(2, 2, s => s.Id, false, s => convert(s));
+            Students.Paginate(2, 2, s => s.Id, false, Convert);
             Assert.That(convertedIds, Is.EqualTo(new[] { 3, 4 }));
 
             convertedIds.Clear();
-            Students.Paginate(s => s.Id, false, 2, 2, s => convert(s));
+            Students.Paginate(s => s.Id, false, 2, 2, Convert);
             Assert.That(convertedIds, Is.EqualTo(new[] { 3, 4 }));
         }
     }
@@ -179,7 +177,7 @@ public class PaginationHelperEnumerableTests
     {
         IEnumerable<Student> noSource = null!;
         Expression<Func<Student, int>> noKey = null!;
-        Expression<Func<Student, string>> noConverter = null!;
+        Func<Student, string> noConverter = null!;
 
         using (Assert.EnterMultipleScope())
         {

@@ -83,37 +83,41 @@ enumerable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descendi
 enumerable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending, converter)
 ```
 
-They take the same arguments as the `IQueryable<>` versions:
+They work almost the same as the `IQueryable<>` versions, except for how `converter` works:
 
-- If the source is actually an `IQueryable<>` typed as `IEnumerable<>`, they work exactly like the `IQueryable<>` versions: ordering, paging and projection happen on the DB side.
-- Otherwise, they run in memory. The expressions are compiled on each call, and `converter` is applied to the current page items only.
+- If the source is actually an `IQueryable<>` typed as `IEnumerable<>`, ordering and paging still happen on the DB side, so only the current page is loaded. Otherwise, they run in memory.
+- `converter` is a `Func<TSource, TResult>` that always runs in memory, on the current page items only. It can be any C# code, including a method group (e.g. `ToDto`).
+- `orderByKeySelectorExpression` is an `Expression<Func<TSource, TKey>>`, the same as in the `IQueryable<>` versions. For an in-memory source, it is compiled on each call.
 
-> **Note:** `.AsEnumerable()` does not change the source, so an `IQueryable<>` is still queried on the DB side after it. To order in memory (e.g. by a key that cannot be translated to SQL), load the rows first with `.ToList()`.
+> **Note:** A `Func` converter cannot be translated to SQL, so if the source is an `IQueryable<>`, **all columns of the current page are fetched**. This happens when the source is typed as `IEnumerable<>`, or when the converter is passed as a method group or a `Func` variable:
+>
+> ```csharp
+> db.Students.Paginate(pageNumber, pageSize, s => s.Id, false, ToDto)         // fetches all columns of the page
+> db.Students.Paginate(pageNumber, pageSize, s => s.Id, false, s => s.Name)   // fetches only Name
+> ```
+>
+> To fetch only the columns you need, keep the source typed as `IQueryable<>` and pass a lambda expression or an `Expression<Func<TSource, TResult>>` variable.
 
-`converter` and `orderByKeySelectorExpression` are expressions, so a method group (e.g. `ToDto`), a `Func` variable, or a lambda with a statement body or `?.` does not compile. Use them with `.Convert()` after paging (see 1.3), and order an in-memory source with `.OrderBy()` before paging:
+> **Note:** `.AsEnumerable()` does not change the source, so an `IQueryable<>` is still ordered and paged on the DB side after it. To order in memory (e.g. by a key that cannot be translated to SQL), load the rows first with `.ToList()`.
+
+`orderByKeySelectorExpression` is an expression, so a method group, a `Func` variable, or a lambda with a statement body or `?.` does not compile. To use them with an in-memory source, call `.OrderBy()` before paging:
 
 ```csharp
-enumerable.Paginate(pageNumber, pageSize).Convert(ToDto)
 list.OrderBy(s => s.Name?.Length).Paginate(pageNumber, pageSize)
 ```
 
+#### Upgrading from x.1.0
+
+The `converter` of the `IEnumerable<>` versions is a `Func` again, instead of an expression:
+
+- If you pass an `Expression<Func<TSource, TResult>>` variable with a source typed as `IEnumerable<>`, it no longer compiles. Type the source as `IQueryable<>`, or change the type of the variable to `Func<TSource, TResult>`.
+- If the source is an `IQueryable<>` typed as `IEnumerable<>`, the converter runs in memory after the page is loaded, so all columns of the page are fetched, and navigation properties used in the converter are not loaded automatically. Type the source as `IQueryable<>` to project on the DB side.
+
 #### Upgrading from a version before x.1.0
 
-The `IEnumerable<>` versions used to take `Func` arguments, which could silently load the whole table when the source was an `IQueryable<>`. If your code no longer compiles, move the converter to `.Convert()`:
+The key selector of the `IEnumerable<>` versions used to be a `Func`, which could silently load the whole table when the source was an `IQueryable<>`. If you have a key selector in a `Func` variable, change its type to `Expression<Func<TSource, TKey>>`.
 
-```csharp
-// Before
-db.Students.Paginate(pageNumber, pageSize, s => s.Id, false, ToDto)
-// After
-db.Students.Paginate(pageNumber, pageSize, s => s.Id, false).Convert(ToDto)
-```
-
-If you have a key selector in a `Func` variable, change its type to `Expression<Func<TSource, TKey>>`.
-
-Code that still compiles can behave differently when the source is an `IQueryable<>` typed as `IEnumerable<>`:
-
-- The ordering runs on the DB side, so strings are ordered by the collation of the DB, and a key that cannot be translated to SQL throws an exception.
-- The converter is a part of the query, so it can run while the data reader is open. If it runs another query (e.g. by lazy loading), which fails on some databases, use `.Convert()` instead.
+Code that still compiles can behave differently when the source is an `IQueryable<>` typed as `IEnumerable<>`: the ordering runs on the DB side, so strings are ordered by the collation of the DB, and a key that cannot be translated to SQL throws an exception.
 
 ### 1.3. `.Convert<TSource, TResult>(converter)`
 

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using UltimatePagination.Abstraction;
 
@@ -137,6 +138,20 @@ public class ResponseHeaderHelperTests
             _AssertArgumentNull(() => _headers.SetPaginationHeaders(noWrapper), "pagedList");
             _AssertArgumentNull(() => noPagedList.SettingPaginationHeaders(_headers), "pagedList");
             _AssertArgumentNull(() => noWrapper.SettingPaginationHeaders(_headers), "pagedList");
+        }
+    }
+
+    // "required" only checks that the property is present, so the deserializer accepts null.
+    [Test]
+    public void SetPaginationHeaders_WrapperWithNullItems_Throws()
+    {
+        var wrapper = JsonSerializer.Deserialize<PagedListWrapper<string>>("{\"Items\": null}")!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            _AssertArgumentNull(() => _headers.SetPaginationHeaders(wrapper), "pagedList.Items");
+            _AssertArgumentNull(() => wrapper.SettingPaginationHeaders(_headers), "pagedList.Items");
+            Assert.That(_headers, Is.Empty);
         }
     }
 

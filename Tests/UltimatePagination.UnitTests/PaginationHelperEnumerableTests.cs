@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using UltimatePagination.Abstraction;
 
 namespace UltimatePagination.UnitTests;
@@ -148,23 +149,25 @@ public class PaginationHelperEnumerableTests
     {
         List<int> convertedIds = [];
 
-        string Convert(Student student)
-        {
-            convertedIds.Add(student.Id);
-            return student.Name;
-        }
+        // An expression tree cannot call a local function, but it can call a delegate.
+        Func<Student, string> convert =
+            student =>
+            {
+                convertedIds.Add(student.Id);
+                return student.Name;
+            };
 
         using (Assert.EnterMultipleScope())
         {
-            Students.Paginate(2, 2, Convert);
+            Students.Paginate(2, 2, s => convert(s));
             Assert.That(convertedIds, Is.EqualTo(new[] { 5, 2 }));
 
             convertedIds.Clear();
-            Students.Paginate(2, 2, s => s.Id, false, Convert);
+            Students.Paginate(2, 2, s => s.Id, false, s => convert(s));
             Assert.That(convertedIds, Is.EqualTo(new[] { 3, 4 }));
 
             convertedIds.Clear();
-            Students.Paginate(s => s.Id, false, 2, 2, Convert);
+            Students.Paginate(s => s.Id, false, 2, 2, s => convert(s));
             Assert.That(convertedIds, Is.EqualTo(new[] { 3, 4 }));
         }
     }
@@ -175,8 +178,8 @@ public class PaginationHelperEnumerableTests
     public void Paginate_NullArguments_Throws(int pageNumber)
     {
         IEnumerable<Student> noSource = null!;
-        Func<Student, int> noKey = null!;
-        Func<Student, string> noConverter = null!;
+        Expression<Func<Student, int>> noKey = null!;
+        Expression<Func<Student, string>> noConverter = null!;
 
         using (Assert.EnterMultipleScope())
         {
@@ -189,10 +192,10 @@ public class PaginationHelperEnumerableTests
             _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, s => s.Id, false, noConverter), "converter");
             _AssertArgumentNull(() => Students.Paginate(s => s.Id, false, pageNumber, 2, noConverter), "converter");
 
-            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false), "orderByKeySelector");
-            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false, s => s.Name), "orderByKeySelector");
-            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2), "orderByKeySelector");
-            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2, s => s.Name), "orderByKeySelector");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(pageNumber, 2, noKey, false, s => s.Name), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2), "orderByKeySelectorExpression");
+            _AssertArgumentNull(() => Students.Paginate(noKey, false, pageNumber, 2, s => s.Name), "orderByKeySelectorExpression");
         }
     }
 

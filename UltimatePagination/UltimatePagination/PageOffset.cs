@@ -24,6 +24,7 @@ public static class PageOffset
     /// <summary>
     /// Computes the number of items to skip for the page without <see cref="int"/> overflow.
     /// Returns false when the page cannot contain any item, so the item query can be skipped.
+    /// This includes a page number or a page size less than 1.
     /// </summary>
     public static bool TryGetSkipCount(
         int pageNumber,
@@ -31,19 +32,13 @@ public static class PageOffset
         int totalItemCount,
         out int skipCount)
     {
-        if (totalItemCount <= 0)
+        if (pageNumber < 1 || pageSize < 1 || totalItemCount <= 0)
         {
             skipCount = 0;
             return false;
         }
 
         long skip = ((long)pageNumber - 1) * pageSize;
-
-        if (skip < 0)
-        {
-            skipCount = 0;
-            return false;
-        }
 
         if (skip >= totalItemCount)
         {

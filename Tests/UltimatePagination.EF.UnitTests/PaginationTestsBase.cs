@@ -9,6 +9,7 @@ namespace UltimatePagination.EF.UnitTests;
 public abstract class PaginationTestsBase
 {
     private SqliteConnection _connection = null!;
+
     private QueryRecorder _queryRecorder = null!;
 
     private protected TestDbContext Db { get; private set; } = null!;
@@ -35,12 +36,14 @@ public abstract class PaginationTestsBase
         Db.Database.EnsureCreated();
 
         // The order of the names differs from that of the IDs.
-        Db.Students.AddRange(
-            new Student(1, "c"),
-            new Student(2, "e"),
-            new Student(3, "a"),
-            new Student(4, "d"),
-            new Student(5, "b"));
+        Db.Students
+            .AddRange(
+                new Student(1, "c"),
+                new Student(2, "e"),
+                new Student(3, "a"),
+                new Student(4, "d"),
+                new Student(5, "b"));
+
         Db.SaveChanges();
         Db.ChangeTracker.Clear();
         Queries.Clear();

@@ -9,16 +9,17 @@ public class ResponseHeaderHelperTests
     // The last page, so the number of items differs from the page size.
     private static readonly IPagedList<string> LastPage = PagedList<string>.Create(3, 2, 5, ["e"]);
 
-    private static readonly Dictionary<string, string> LastPageHeaders = new()
-    {
-        ["x-current-count"] = "1",
-        ["x-total-count"] = "5",
-        ["x-total-pages"] = "3",
-        ["x-page-number"] = "3",
-        ["x-page-size"] = "2",
-        ["x-has-previous-page"] = "true",
-        ["x-has-next-page"] = "false",
-    };
+    private static readonly Dictionary<string, string> LastPageHeaders =
+        new()
+        {
+            ["x-current-count"] = "1",
+            ["x-total-count"] = "5",
+            ["x-total-pages"] = "3",
+            ["x-page-number"] = "3",
+            ["x-page-size"] = "2",
+            ["x-has-previous-page"] = "true",
+            ["x-has-next-page"] = "false",
+        };
 
     private HeaderDictionary _headers = null!;
 
@@ -47,7 +48,7 @@ public class ResponseHeaderHelperTests
     [Test]
     public void SettingPaginationHeaders_PagedList_ReturnsSameObject()
     {
-        var result = LastPage.SettingPaginationHeaders(_headers);
+        IPagedList<string> result = LastPage.SettingPaginationHeaders(_headers);
 
         using (Assert.EnterMultipleScope())
         {
@@ -59,9 +60,9 @@ public class ResponseHeaderHelperTests
     [Test]
     public void SettingPaginationHeaders_Wrapper_ReturnsSameObject()
     {
-        var wrapper = LastPage.Wrap();
+        PagedListWrapper<string> wrapper = LastPage.Wrap();
 
-        var result = wrapper.SettingPaginationHeaders(_headers);
+        PagedListWrapper<string> result = wrapper.SettingPaginationHeaders(_headers);
 
         using (Assert.EnterMultipleScope())
         {
@@ -87,7 +88,9 @@ public class ResponseHeaderHelperTests
             });
 
         // The same headers without "x-"
-        var expected = LastPageHeaders.ToDictionary(header => header.Key[2..], header => header.Value);
+        Dictionary<string, string> expected =
+            LastPageHeaders.ToDictionary(header => header.Key[2..], header => header.Value);
+
         Assert.That(_GetHeaders(), Is.EquivalentTo(expected));
     }
 
@@ -96,8 +99,10 @@ public class ResponseHeaderHelperTests
     {
         _headers.SetPaginationHeaders(LastPage, options => options.XTotalCount = "total");
 
-        var expected = new Dictionary<string, string>(LastPageHeaders) { ["total"] = "5" };
+        Dictionary<string, string> expected = new(LastPageHeaders) { ["total"] = "5" };
+
         expected.Remove("x-total-count");
+
         Assert.That(_GetHeaders(), Is.EquivalentTo(expected));
     }
 
@@ -145,12 +150,13 @@ public class ResponseHeaderHelperTests
     [Test]
     public void SetPaginationHeaders_WrapperWithNullItems_Throws()
     {
-        var wrapper = JsonSerializer.Deserialize<PagedListWrapper<string>>("{\"Items\": null}")!;
+        PagedListWrapper<string> wrapper = JsonSerializer.Deserialize<PagedListWrapper<string>>("{\"Items\": null}")!;
 
         using (Assert.EnterMultipleScope())
         {
             _AssertArgumentNull(() => _headers.SetPaginationHeaders(wrapper), "pagedList.Items");
             _AssertArgumentNull(() => wrapper.SettingPaginationHeaders(_headers), "pagedList.Items");
+
             Assert.That(_headers, Is.Empty);
         }
     }
@@ -164,16 +170,17 @@ public class ResponseHeaderHelperTests
     [TestCase("페이지")]
     public void SetPaginationHeaders_InvalidKey_ThrowsWithoutSettingHeaders(string? key)
     {
-        Dictionary<string, Action<HeaderOptions>> actions = new()
-        {
-            ["XCurrentCount"] = options => options.XCurrentCount = key!,
-            ["XTotalCount"] = options => options.XTotalCount = key!,
-            ["XTotalPages"] = options => options.XTotalPages = key!,
-            ["XPageNumber"] = options => options.XPageNumber = key!,
-            ["XPageSize"] = options => options.XPageSize = key!,
-            ["XHasPreviousPage"] = options => options.XHasPreviousPage = key!,
-            ["XHasNextPage"] = options => options.XHasNextPage = key!,
-        };
+        Dictionary<string, Action<HeaderOptions>> actions =
+            new()
+            {
+                ["XCurrentCount"] = options => options.XCurrentCount = key!,
+                ["XTotalCount"] = options => options.XTotalCount = key!,
+                ["XTotalPages"] = options => options.XTotalPages = key!,
+                ["XPageNumber"] = options => options.XPageNumber = key!,
+                ["XPageSize"] = options => options.XPageSize = key!,
+                ["XHasPreviousPage"] = options => options.XHasPreviousPage = key!,
+                ["XHasNextPage"] = options => options.XHasNextPage = key!,
+            };
 
         using (Assert.EnterMultipleScope())
         {
@@ -181,12 +188,17 @@ public class ResponseHeaderHelperTests
             {
                 Assert.That(
                     () => _headers.SetPaginationHeaders(LastPage, action),
-                    Throws.InstanceOf<ArgumentException>()
-                        .With.Property(nameof(ArgumentException.ParamName)).EqualTo($"headerOptions.{name}"));
+                    Throws
+                        .InstanceOf<ArgumentException>()
+                        .With.Property(nameof(ArgumentException.ParamName))
+                        .EqualTo($"headerOptions.{name}"));
+
                 Assert.That(
                     () => _headers.SetPaginationHeaders(LastPage.Wrap(), action),
-                    Throws.InstanceOf<ArgumentException>()
-                        .With.Property(nameof(ArgumentException.ParamName)).EqualTo($"headerOptions.{name}"));
+                    Throws
+                        .InstanceOf<ArgumentException>()
+                        .With.Property(nameof(ArgumentException.ParamName))
+                        .EqualTo($"headerOptions.{name}"));
             }
 
             Assert.That(_headers, Is.Empty);
@@ -201,12 +213,18 @@ public class ResponseHeaderHelperTests
         {
             Assert.That(
                 () => _headers.SetPaginationHeaders(LastPage, options => options.XPageSize = key),
-                Throws.TypeOf<ArgumentException>()
-                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("headerOptions.XPageSize"));
+                Throws
+                    .TypeOf<ArgumentException>()
+                    .With.Property(nameof(ArgumentException.ParamName))
+                    .EqualTo("headerOptions.XPageSize"));
+
             Assert.That(
                 () => _headers.SetPaginationHeaders(LastPage.Wrap(), options => options.XPageSize = key),
-                Throws.TypeOf<ArgumentException>()
-                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("headerOptions.XPageSize"));
+                Throws
+                    .TypeOf<ArgumentException>()
+                    .With.Property(nameof(ArgumentException.ParamName))
+                    .EqualTo("headerOptions.XPageSize"));
+
             Assert.That(_headers, Is.Empty);
         }
     }
@@ -218,11 +236,13 @@ public class ResponseHeaderHelperTests
             LastPage,
             options => (options.XTotalCount, options.XPageSize) = (options.XPageSize, options.XTotalCount));
 
-        var expected = new Dictionary<string, string>(LastPageHeaders)
-        {
-            ["x-page-size"] = "5",
-            ["x-total-count"] = "2",
-        };
+        Dictionary<string, string> expected =
+            new(LastPageHeaders)
+            {
+                ["x-page-size"] = "5",
+                ["x-total-count"] = "2",
+            };
+
         Assert.That(_GetHeaders(), Is.EquivalentTo(expected));
     }
 
@@ -241,9 +261,11 @@ public class ResponseHeaderHelperTests
     private static void _AssertArgumentNull(Action action, string paramName)
     {
         Assert.That(
-            () => action(),
-            Throws.TypeOf<ArgumentNullException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+            action,
+            Throws
+                .TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo(paramName));
     }
 
     private Dictionary<string, string> _GetHeaders()

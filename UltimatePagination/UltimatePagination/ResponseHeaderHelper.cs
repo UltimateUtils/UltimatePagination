@@ -89,12 +89,13 @@ public static class ResponseHeaderHelper
         bool hasPreviousPage,
         bool hasNextPage)
     {
-        var headerOptions = new HeaderOptions();
+        HeaderOptions headerOptions = new();
         action?.Invoke(headerOptions);
 
         // Check all keys before setting any header, so an invalid key does not leave only some of them set.
         // Header names are case-insensitive.
-        var usedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> usedKeys = new(StringComparer.OrdinalIgnoreCase);
+
         _ValidateKey(headerOptions.XCurrentCount, usedKeys);
         _ValidateKey(headerOptions.XTotalCount, usedKeys);
         _ValidateKey(headerOptions.XTotalPages, usedKeys);

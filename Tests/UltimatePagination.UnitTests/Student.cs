@@ -16,6 +16,6 @@ public sealed record Student(int Id, string Name)
 
     public static Student[] WithIds(params int[] ids)
     {
-        return ids.Select(id => Samples.Single(s => s.Id == id)).ToArray();
+        return [.. ids.Select(id => Samples.Single(s => s.Id == id))];
     }
 }

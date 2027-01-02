@@ -11,7 +11,7 @@ public class ConvertAndWrapTests
     [Test]
     public void Convert_KeepsPaginationInfo()
     {
-        var pagedList = PagedList<int>.Create(2, 2, 5, [3, 4]);
+        IPagedList<int> pagedList = PagedList<int>.Create(2, 2, 5, [3, 4]);
 
         PagedListAssert.IsSecondPage(pagedList.Convert(i => $"#{i}"), "#3", "#4");
     }
@@ -19,7 +19,7 @@ public class ConvertAndWrapTests
     [Test]
     public void Convert_NoItems()
     {
-        var converted = PagedList<int>.Create(1, 2, 0, []).Convert(i => i.ToString());
+        IPagedList<string> converted = PagedList<int>.Create(1, 2, 0, []).Convert(i => i.ToString());
 
         using (Assert.EnterMultipleScope())
         {
@@ -52,11 +52,11 @@ public class ConvertAndWrapTests
     [Test]
     public void Wrap_KeepsPaginationInfo()
     {
-        var wrapper = PagedList<string>.Create(2, 2, 5, ["c", "d"]).Wrap();
+        PagedListWrapper<string> wrapper = PagedList<string>.Create(2, 2, 5, ["c", "d"]).Wrap();
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(wrapper.Items, Is.EqualTo(new[] { "c", "d" }));
+            Assert.That(wrapper.Items, Is.EqualTo(["c", "d"]));
             Assert.That(wrapper.PageNumber, Is.EqualTo(2));
             Assert.That(wrapper.PageSize, Is.EqualTo(2));
             Assert.That(wrapper.TotalItemCount, Is.EqualTo(5));
@@ -69,7 +69,7 @@ public class ConvertAndWrapTests
     [Test]
     public void PagedList_Json_IsArray()
     {
-        var pagedList = PagedList<string>.Create(1, 2, 3, ["a", "b"]);
+        IPagedList<string> pagedList = PagedList<string>.Create(1, 2, 3, ["a", "b"]);
 
         Assert.That(JsonSerializer.Serialize(pagedList, JsonOptions), Is.EqualTo("""["a","b"]"""));
     }
@@ -78,7 +78,7 @@ public class ConvertAndWrapTests
     [Test]
     public void Wrap_Json()
     {
-        var wrapper = PagedList<string>.Create(1, 2, 3, ["a", "b"]).Wrap();
+        PagedListWrapper<string> wrapper = PagedList<string>.Create(1, 2, 3, ["a", "b"]).Wrap();
 
         const string expected =
             """{"totalPageCount":2,"totalItemCount":3,"pageNumber":1,"pageSize":2,"hasPreviousPage":false,"hasNextPage":true,"items":["a","b"]}""";
@@ -89,10 +89,10 @@ public class ConvertAndWrapTests
     [Test]
     public void Wrap_Json_RoundTrip()
     {
-        var wrapper = PagedList<string>.Create(2, 2, 5, ["c", "d"]).Wrap();
+        PagedListWrapper<string> wrapper = PagedList<string>.Create(2, 2, 5, ["c", "d"]).Wrap();
 
         string json = JsonSerializer.Serialize(wrapper, JsonOptions);
-        var deserialized = JsonSerializer.Deserialize<PagedListWrapper<string>>(json, JsonOptions);
+        PagedListWrapper<string>? deserialized = JsonSerializer.Deserialize<PagedListWrapper<string>>(json, JsonOptions);
 
         Assert.That(deserialized, Is.EqualTo(wrapper).UsingPropertiesComparer());
     }
@@ -103,8 +103,10 @@ public class ConvertAndWrapTests
     {
         Assert.That(
             () => action(),
-            Throws.TypeOf<ArgumentNullException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+            Throws
+                .TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo(paramName));
     }
 
     #endregion

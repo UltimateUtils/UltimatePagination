@@ -17,7 +17,7 @@
 
     <PropertyGroup>
         <!-- Shared by all branches, and apart from DotNetMajor so that cherry-picking a version bump does not conflict. -->
-        <MinorPatch>2.1</MinorPatch>
+        <MinorPatch>2.2</MinorPatch>
         <Version>$(DotNetMajor).$(MinorPatch)</Version>
         <Authors>Soonil Hong</Authors>
         <Company>MySmallMapleTree</Company>

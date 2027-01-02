@@ -155,6 +155,40 @@ public class ResponseHeaderHelperTests
         }
     }
 
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase(" ")]
+    public void SetPaginationHeaders_InvalidKey_ThrowsWithoutSettingHeaders(string? key)
+    {
+        Dictionary<string, Action<HeaderOptions>> actions = new()
+        {
+            ["XCurrentCount"] = options => options.XCurrentCount = key!,
+            ["XTotalCount"] = options => options.XTotalCount = key!,
+            ["XTotalPages"] = options => options.XTotalPages = key!,
+            ["XPageNumber"] = options => options.XPageNumber = key!,
+            ["XPageSize"] = options => options.XPageSize = key!,
+            ["XHasPreviousPage"] = options => options.XHasPreviousPage = key!,
+            ["XHasNextPage"] = options => options.XHasNextPage = key!,
+        };
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach ((string name, Action<HeaderOptions> action) in actions)
+            {
+                Assert.That(
+                    () => _headers.SetPaginationHeaders(LastPage, action),
+                    Throws.InstanceOf<ArgumentException>()
+                        .With.Property(nameof(ArgumentException.ParamName)).EqualTo($"headerOptions.{name}"));
+                Assert.That(
+                    () => _headers.SetPaginationHeaders(LastPage.Wrap(), action),
+                    Throws.InstanceOf<ArgumentException>()
+                        .With.Property(nameof(ArgumentException.ParamName)).EqualTo($"headerOptions.{name}"));
+            }
+
+            Assert.That(_headers, Is.Empty);
+        }
+    }
+
     #region private
 
     private static void _AssertArgumentNull(Action action, string paramName)

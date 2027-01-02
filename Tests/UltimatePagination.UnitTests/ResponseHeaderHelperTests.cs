@@ -158,6 +158,10 @@ public class ResponseHeaderHelperTests
     [TestCase(null)]
     [TestCase("")]
     [TestCase(" ")]
+    [TestCase("page size")]
+    [TestCase("page:size")]
+    [TestCase("page\r\nsize")]
+    [TestCase("페이지")]
     public void SetPaginationHeaders_InvalidKey_ThrowsWithoutSettingHeaders(string? key)
     {
         Dictionary<string, Action<HeaderOptions>> actions = new()
@@ -187,6 +191,49 @@ public class ResponseHeaderHelperTests
 
             Assert.That(_headers, Is.Empty);
         }
+    }
+
+    [TestCase("x-total-count")] // The default key of another header
+    [TestCase("X-Total-Count")] // Header names are case-insensitive.
+    public void SetPaginationHeaders_DuplicateKey_ThrowsWithoutSettingHeaders(string key)
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(
+                () => _headers.SetPaginationHeaders(LastPage, options => options.XPageSize = key),
+                Throws.TypeOf<ArgumentException>()
+                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("headerOptions.XPageSize"));
+            Assert.That(
+                () => _headers.SetPaginationHeaders(LastPage.Wrap(), options => options.XPageSize = key),
+                Throws.TypeOf<ArgumentException>()
+                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("headerOptions.XPageSize"));
+            Assert.That(_headers, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void SetPaginationHeaders_SwappedDefaultKeys_IsAllowed()
+    {
+        _headers.SetPaginationHeaders(
+            LastPage,
+            options => (options.XTotalCount, options.XPageSize) = (options.XPageSize, options.XTotalCount));
+
+        var expected = new Dictionary<string, string>(LastPageHeaders)
+        {
+            ["x-page-size"] = "5",
+            ["x-total-count"] = "2",
+        };
+        Assert.That(_GetHeaders(), Is.EquivalentTo(expected));
+    }
+
+    [Test]
+    public void SetPaginationHeaders_KeyWithAllowedSymbols()
+    {
+        const string key = "!#$%&'*+-.^_`|~09AZaz";
+
+        _headers.SetPaginationHeaders(LastPage, options => options.XTotalCount = key);
+
+        Assert.That(_headers[key].ToString(), Is.EqualTo("5"));
     }
 
     #region private

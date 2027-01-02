@@ -44,6 +44,14 @@ If your conversion cannot be translated to SQL (e.g. a method call like `s => s.
 (await queryable.OrderBy(s => s.Id).PaginateAsync(pageNumber, pageSize, cancellationToken)).Convert(s => s.ToDto())
 ```
 
+> **Note:** Do not rely on an exception to find such a converter. EF Core usually runs the part that it cannot translate in memory, without any warning:
+>
+> - If an entity is passed to a method (e.g. `s => ToDto(s)`), **all columns of the current page are fetched**.
+> - The converter runs while the data reader is open, so it can fail on some databases if it runs another query (e.g. by lazy loading).
+> - If the converter calls an instance method of the class it is written in, EF Core throws an `InvalidOperationException`.
+>
+> `.Convert()` also fetches all columns, but it runs after the page is loaded, so it does not have the other two problems.
+
 > **Note:** The overloads without `orderByKeySelectorExpression` do not order anything, so order the source yourself before calling them. Without an `ORDER BY`, the DB does not guarantee the order of the rows, so an item can appear on two pages or on none:
 >
 > ```csharp

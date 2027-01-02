@@ -84,6 +84,15 @@ public static class ResponseHeaderHelper
         var headerOptions = new HeaderOptions();
         action?.Invoke(headerOptions);
 
+        // Check all keys before setting any header, so an invalid key does not leave only some of them set.
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XCurrentCount);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XTotalCount);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XTotalPages);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XPageNumber);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XPageSize);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XHasPreviousPage);
+        ArgumentException.ThrowIfNullOrWhiteSpace(headerOptions.XHasNextPage);
+
         responseHeaders[headerOptions.XCurrentCount] = currentCount.ToString();
         responseHeaders[headerOptions.XTotalCount] = totalItemCount.ToString();
         responseHeaders[headerOptions.XTotalPages] = totalPageCount.ToString();

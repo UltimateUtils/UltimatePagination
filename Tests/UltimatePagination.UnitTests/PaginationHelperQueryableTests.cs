@@ -46,7 +46,7 @@ public class PaginationHelperQueryableTests
     [Test]
     public void Paginate_LastPage_HasRemainingItems()
     {
-        var pagedList = Students.Paginate(3, 2);
+        IPagedList<Student> pagedList = Students.Paginate(3, 2);
 
         using (Assert.EnterMultipleScope())
         {
@@ -62,9 +62,9 @@ public class PaginationHelperQueryableTests
     {
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in Overloads)
+            foreach (Func<IQueryable<Student>, int, int, IPagedList<object>> paginate in Overloads)
             {
-                var pagedList = paginate(Students, pageNumber, pageSize);
+                IPagedList<object> pagedList = paginate(Students, pageNumber, pageSize);
 
                 Assert.That(pagedList, Is.Empty);
                 Assert.That(pagedList.TotalItemCount, Is.EqualTo(5));
@@ -78,9 +78,9 @@ public class PaginationHelperQueryableTests
     {
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in Overloads)
+            foreach (Func<IQueryable<Student>, int, int, IPagedList<object>> paginate in Overloads)
             {
-                var pagedList = paginate(Enumerable.Empty<Student>().AsQueryable(), 1, 2);
+                IPagedList<object> pagedList = paginate(Enumerable.Empty<Student>().AsQueryable(), 1, 2);
 
                 Assert.That(pagedList, Is.Empty);
                 Assert.That(pagedList.TotalItemCount, Is.Zero);
@@ -95,23 +95,25 @@ public class PaginationHelperQueryableTests
     {
         int readCount = 0;
 
-        IEnumerable<Student> ReadStudents()
-        {
-            readCount++;
-            yield return new Student(1, "a");
-        }
-
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in Overloads)
+            foreach (Func<IQueryable<Student>, int, int, IPagedList<object>> paginate in Overloads)
             {
                 Assert.That(
-                    () => paginate(ReadStudents().AsQueryable(), pageNumber, pageSize),
+                    () => paginate(_readStudents().AsQueryable(), pageNumber, pageSize),
                     Throws.TypeOf<ArgumentOutOfRangeException>()
                         .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
             }
 
             Assert.That(readCount, Is.Zero);
+        }
+
+        return;
+
+        IEnumerable<Student> _readStudents()
+        {
+            readCount++;
+            yield return new Student(1, "a");
         }
     }
 
@@ -126,7 +128,7 @@ public class PaginationHelperQueryableTests
 
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in Overloads)
+            foreach (Func<IQueryable<Student>, int, int, IPagedList<object>> paginate in Overloads)
             {
                 _AssertArgumentNull(() => paginate(noSource, pageNumber, 2), "sourceItems");
             }

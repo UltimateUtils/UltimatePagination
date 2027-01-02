@@ -9,7 +9,10 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         int pageNumber,
         int pageSize,
         int totalItemCount)
-        : base(pageNumber, pageSize, totalItemCount)
+        : base(
+            pageNumber,
+            pageSize,
+            totalItemCount)
     {
     }
 
@@ -19,11 +22,17 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         int pageSize,
         Expression<Func<T, TKey>> orderByKeySelectorExpression,
         bool descending = false)
-        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
+        : base(
+            pageNumber,
+            pageSize,
+            ValidateAndCount(
+                sourceItems,
+                pageNumber,
+                pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
-            var items =
+            IEnumerable<T> items =
                 descending
                     ? sourceItems
                         .OrderByDescending(orderByKeySelectorExpression)
@@ -52,7 +61,7 @@ public class PagedOrderedList<T, TKey> : PagedListBase<T>
         int totalItemCount,
         IEnumerable<T> currentItems)
     {
-        var pagedList = new PagedOrderedList<T, TKey>(pageNumber, pageSize, totalItemCount);
+        PagedOrderedList<T, TKey> pagedList = new(pageNumber, pageSize, totalItemCount);
 
         pagedList.AddCurrentItems(currentItems);
 
@@ -66,7 +75,10 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         int pageNumber,
         int pageSize,
         int totalItemCount)
-        : base(pageNumber, pageSize, totalItemCount)
+        : base(
+            pageNumber,
+            pageSize,
+            totalItemCount)
     {
     }
 
@@ -77,11 +89,17 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
         bool descending,
         Expression<Func<TSource, TResult>> converter)
-        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
+        : base(
+            pageNumber,
+            pageSize,
+            ValidateAndCount(
+                sourceItems,
+                pageNumber,
+                pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
-            var items =
+            IEnumerable<TResult> items =
                 descending
                     ? sourceItems
                         .OrderByDescending(orderByKeySelectorExpression)
@@ -112,7 +130,7 @@ public class PagedOrderedList<TSource, TKey, TResult> : PagedListBase<TResult>
         int totalItemCount,
         IEnumerable<TResult> currentItems)
     {
-        var pagedList = new PagedOrderedList<TSource, TKey, TResult>(pageNumber, pageSize, totalItemCount);
+        PagedOrderedList<TSource, TKey, TResult> pagedList = new(pageNumber, pageSize, totalItemCount);
 
         pagedList.AddCurrentItems(currentItems);
 

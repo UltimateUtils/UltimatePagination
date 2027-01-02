@@ -9,7 +9,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [Test]
     public async Task PaginateAsync_KeepsSourceOrder()
     {
-        var pagedList = await Db.Students.OrderBy(s => s.Name).PaginateAsync(2, 2);
+        IPagedList<Student> pagedList = await Db.Students.OrderBy(s => s.Name).PaginateAsync(2, 2);
 
         AssertSecondPage(pagedList, new Student(1, "c"), new Student(4, "d"));
         AssertCountAndPageQueries();
@@ -18,7 +18,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [Test]
     public async Task PaginateAsync_Converter()
     {
-        var pagedList = await Db.Students.OrderBy(s => s.Id).PaginateAsync(2, 2, s => s.Name);
+        IPagedList<string> pagedList = await Db.Students.OrderBy(s => s.Id).PaginateAsync(2, 2, s => s.Name);
 
         AssertSecondPage(pagedList, "a", "d");
         AssertCountAndPageQueries();
@@ -28,7 +28,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [TestCase(true, new[] { 1, 5 })]
     public async Task PaginateAsync_Ordered(bool descending, int[] expectedIds)
     {
-        var pagedList = await Db.Students.PaginateAsync(2, 2, s => s.Name, descending);
+        IPagedList<Student> pagedList = await Db.Students.PaginateAsync(2, 2, s => s.Name, descending);
 
         AssertSecondPage(pagedList.Convert(s => s.Id), expectedIds);
         AssertCountAndPageQueries();
@@ -38,7 +38,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [TestCase(true, new[] { 1, 5 })]
     public async Task PaginateAsync_OrderedFirst(bool descending, int[] expectedIds)
     {
-        var pagedList = await Db.Students.PaginateAsync(s => s.Name, descending, 2, 2);
+        IPagedList<Student> pagedList = await Db.Students.PaginateAsync(s => s.Name, descending, 2, 2);
 
         AssertSecondPage(pagedList.Convert(s => s.Id), expectedIds);
         AssertCountAndPageQueries();
@@ -48,7 +48,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [TestCase(true, new[] { "a", "e" })]
     public async Task PaginateAsync_Ordered_Converter(bool descending, string[] expected)
     {
-        var pagedList = await Db.Students.PaginateAsync(2, 2, s => s.Id, descending, s => s.Name);
+        IPagedList<string> pagedList = await Db.Students.PaginateAsync(2, 2, s => s.Id, descending, s => s.Name);
 
         AssertSecondPage(pagedList, expected);
         AssertCountAndPageQueries();
@@ -58,7 +58,7 @@ public class PaginateAsyncTests : PaginationTestsBase
     [TestCase(true, new[] { "a", "e" })]
     public async Task PaginateAsync_OrderedFirst_Converter(bool descending, string[] expected)
     {
-        var pagedList = await Db.Students.PaginateAsync(s => s.Id, descending, 2, 2, s => s.Name);
+        IPagedList<string> pagedList = await Db.Students.PaginateAsync(s => s.Id, descending, 2, 2, s => s.Name);
 
         AssertSecondPage(pagedList, expected);
         AssertCountAndPageQueries();
@@ -80,15 +80,20 @@ public class PaginateAsyncTests : PaginationTestsBase
     [Test]
     public async Task PaginateAsync_OrderedByKey_ReplacesSourceOrder()
     {
-        var pagedList = await Db.Students.OrderBy(s => s.Name).PaginateAsync(2, 2, s => s.Id, false);
+        IPagedList<Student> pagedList =
+            await
+                Db
+                    .Students
+                    .OrderBy(s => s.Name)
+                    .PaginateAsync(2, 2, s => s.Id, false);
 
         AssertSecondPage(pagedList.Convert(s => s.Id), 3, 4);
     }
 
-    [TestCaseSource(nameof(Overloads))]
+    [TestCaseSource(nameof(_Overloads))]
     public async Task PaginateAsync_AfterLastPage_RunsOnlyCountQuery(object overload)
     {
-        var pagedList = await _Paginate(overload, 4, 2);
+        IPagedList<string> pagedList = await _Paginate(overload, 4, 2);
 
         using (Assert.EnterMultipleScope())
         {
@@ -99,13 +104,14 @@ public class PaginateAsyncTests : PaginationTestsBase
         }
     }
 
-    [TestCaseSource(nameof(Overloads))]
+    [TestCaseSource(nameof(_Overloads))]
     public async Task PaginateAsync_NoRows_RunsOnlyCountQuery(object overload)
     {
         await Db.Students.ExecuteDeleteAsync();
+
         Queries.Clear();
 
-        var pagedList = await _Paginate(overload, 1, 2);
+        IPagedList<string> pagedList = await _Paginate(overload, 1, 2);
 
         using (Assert.EnterMultipleScope())
         {
@@ -115,24 +121,30 @@ public class PaginateAsyncTests : PaginationTestsBase
         }
     }
 
-    [TestCaseSource(nameof(Overloads))]
+    [TestCaseSource(nameof(_Overloads))]
     public void PaginateAsync_InvalidArguments_ThrowsWithoutQuery(object overload)
     {
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
                 async () => await _Paginate(overload, 0, 1),
-                Throws.TypeOf<ArgumentOutOfRangeException>()
-                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("pageNumber"));
+                Throws
+                    .TypeOf<ArgumentOutOfRangeException>()
+                    .With.Property(nameof(ArgumentException.ParamName))
+                    .EqualTo("pageNumber"));
+
             Assert.That(
                 async () => await _Paginate(overload, 1, 0),
-                Throws.TypeOf<ArgumentOutOfRangeException>()
-                    .With.Property(nameof(ArgumentException.ParamName)).EqualTo("pageSize"));
+                Throws
+                    .TypeOf<ArgumentOutOfRangeException>()
+                    .With.Property(nameof(ArgumentException.ParamName))
+                    .EqualTo("pageSize"));
+
             Assert.That(Queries, Is.Empty);
         }
     }
 
-    [TestCaseSource(nameof(Overloads))]
+    [TestCaseSource(nameof(_Overloads))]
     public void PaginateAsync_Canceled_Throws(object overload)
     {
         Assert.That(
@@ -151,9 +163,9 @@ public class PaginateAsyncTests : PaginationTestsBase
 
         using (Assert.EnterMultipleScope())
         {
-            foreach (var testCase in Overloads())
+            foreach (TestCaseData testCase in _Overloads())
             {
-                var paginate = (Overload)testCase.Arguments[0]!;
+                Overload paginate = (Overload)testCase.Arguments[0]!;
                 _AssertArgumentNull(() => paginate(noSource, pageNumber, 2, default), "sourceItems");
             }
 
@@ -176,8 +188,10 @@ public class PaginateAsyncTests : PaginationTestsBase
     {
         Assert.That(
             async () => await action(),
-            Throws.TypeOf<ArgumentNullException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+            Throws
+                .TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo(paramName));
     }
 
     private delegate Task<IPagedList<string>> Overload(
@@ -187,28 +201,33 @@ public class PaginateAsyncTests : PaginationTestsBase
         CancellationToken cancellationToken);
 
     // Passed as object, because the delegate uses the internal class Student.
-    private static IEnumerable<TestCaseData> Overloads()
+    private static IEnumerable<TestCaseData> _Overloads()
     {
         yield return _Case(
             "page",
             async (source, pageNumber, pageSize, token) =>
                 (await source.PaginateAsync(pageNumber, pageSize, token)).Convert(s => s.Name));
+
         yield return _Case(
             "page, converter",
             (source, pageNumber, pageSize, token) =>
                 source.PaginateAsync(pageNumber, pageSize, s => s.Name, token));
+
         yield return _Case(
             "page, order",
             async (source, pageNumber, pageSize, token) =>
                 (await source.PaginateAsync(pageNumber, pageSize, s => s.Id, false, token)).Convert(s => s.Name));
+
         yield return _Case(
             "page, order, converter",
             (source, pageNumber, pageSize, token) =>
                 source.PaginateAsync(pageNumber, pageSize, s => s.Id, false, s => s.Name, token));
+
         yield return _Case(
             "order, page",
             async (source, pageNumber, pageSize, token) =>
                 (await source.PaginateAsync(s => s.Id, false, pageNumber, pageSize, token)).Convert(s => s.Name));
+
         yield return _Case(
             "order, page, converter",
             (source, pageNumber, pageSize, token) =>

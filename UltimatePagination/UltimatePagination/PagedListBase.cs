@@ -16,7 +16,10 @@ public abstract class PagedListBase<T> : IPagedList<T>
 
         if (totalItemCount < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(totalItemCount), totalItemCount, "TotalItemCount cannot be less than 0.");
+            throw new ArgumentOutOfRangeException(
+                nameof(totalItemCount),
+                totalItemCount,
+                "TotalItemCount cannot be less than 0.");
         }
 
         PageNumber = pageNumber;
@@ -29,6 +32,7 @@ public abstract class PagedListBase<T> : IPagedList<T>
                 : 0;
 
         bool isPageNumberGood = TotalPageCount > 0 && PageNumber <= TotalPageCount;
+
         HasPreviousPage = isPageNumberGood && PageNumber > 1;
         HasNextPage = isPageNumberGood && PageNumber < TotalPageCount;
     }

@@ -9,7 +9,10 @@ public class PagedList<T> : PagedListBase<T>
         int pageNumber,
         int pageSize,
         int totalItemCount)
-        : base(pageNumber, pageSize, totalItemCount)
+        : base(
+            pageNumber,
+            pageSize,
+            totalItemCount)
     {
     }
 
@@ -17,11 +20,17 @@ public class PagedList<T> : PagedListBase<T>
         IQueryable<T> sourceItems,
         int pageNumber,
         int pageSize)
-        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
+        : base(
+            pageNumber,
+            pageSize,
+            ValidateAndCount(
+                sourceItems,
+                pageNumber,
+                pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
-            var items =
+            IEnumerable<T> items =
                 sourceItems
                     .Skip(skipCount)
                     .Take(pageSize)
@@ -43,7 +52,7 @@ public class PagedList<T> : PagedListBase<T>
         int totalItemCount,
         IEnumerable<T> currentItems)
     {
-        var pagedList = new PagedList<T>(pageNumber, pageSize, totalItemCount);
+        PagedList<T> pagedList = new(pageNumber, pageSize, totalItemCount);
 
         pagedList.AddCurrentItems(currentItems);
 
@@ -57,7 +66,10 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         int pageNumber,
         int pageSize,
         int totalItemCount)
-        : base(pageNumber, pageSize, totalItemCount)
+        : base(
+            pageNumber,
+            pageSize,
+            totalItemCount)
     {
     }
 
@@ -66,11 +78,17 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         int pageNumber,
         int pageSize,
         Expression<Func<TSource, TResult>> converter)
-        : base(pageNumber, pageSize, ValidateAndCount(sourceItems, pageNumber, pageSize))
+        : base(
+            pageNumber,
+            pageSize,
+            ValidateAndCount(
+                sourceItems,
+                pageNumber,
+                pageSize))
     {
         if (PageOffset.TryGetSkipCount(pageNumber, pageSize, TotalItemCount, out int skipCount))
         {
-            var items =
+            IEnumerable<TResult> items =
                 sourceItems
                     .Skip(skipCount)
                     .Take(pageSize)
@@ -93,7 +111,7 @@ public class PagedList<TSource, TResult> : PagedListBase<TResult>
         int totalItemCount,
         IEnumerable<TResult> currentItems)
     {
-        var pagedList = new PagedList<TSource, TResult>(pageNumber, pageSize, totalItemCount);
+        PagedList<TSource, TResult> pagedList = new(pageNumber, pageSize, totalItemCount);
 
         pagedList.AddCurrentItems(currentItems);
 

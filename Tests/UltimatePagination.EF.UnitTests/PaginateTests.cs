@@ -10,7 +10,7 @@ public class PaginateTests : PaginationTestsBase
     [Test]
     public void Paginate_Queryable_PagesInDatabase()
     {
-        var pagedList = Db.Students.OrderBy(s => s.Name).Paginate(2, 2, s => s.Id);
+        IPagedList<int> pagedList = Db.Students.OrderBy(s => s.Name).Paginate(2, 2, s => s.Id);
 
         AssertSecondPage(pagedList, 1, 4);
         AssertCountAndPageQueries();
@@ -19,7 +19,7 @@ public class PaginateTests : PaginationTestsBase
     [Test]
     public void Paginate_Queryable_Ordered_PagesInDatabase()
     {
-        var pagedList = Db.Students.Paginate(2, 2, s => s.Name, false, s => s.Id);
+        IPagedList<int> pagedList = Db.Students.Paginate(2, 2, s => s.Name, false, s => s.Id);
 
         AssertSecondPage(pagedList, 1, 4);
         AssertCountAndPageQueries();
@@ -30,7 +30,7 @@ public class PaginateTests : PaginationTestsBase
     {
         IEnumerable<Student> students = Db.Students.OrderBy(s => s.Name);
 
-        var pagedList = students.Paginate(2, 2);
+        IPagedList<Student> pagedList = students.Paginate(2, 2);
 
         AssertSecondPage(pagedList, new Student(1, "c"), new Student(4, "d"));
         AssertCountAndPageQueries();
@@ -41,7 +41,7 @@ public class PaginateTests : PaginationTestsBase
     {
         IEnumerable<Student> students = Db.Students.OrderBy(s => s.Name);
 
-        var pagedList = students.Paginate(2, 2, s => s.Id);
+        IPagedList<int> pagedList = students.Paginate(2, 2, s => s.Id);
 
         AssertSecondPage(pagedList, 1, 4);
         AssertCountAndPageQueries();
@@ -78,7 +78,7 @@ public class PaginateTests : PaginationTestsBase
 
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in overloads)
+            foreach (Func<IPagedList<int>> paginate in overloads)
             {
                 Queries.Clear();
 
@@ -93,7 +93,7 @@ public class PaginateTests : PaginationTestsBase
     {
         IEnumerable<Student> students = Db.Students;
 
-        var pagedList = students.Paginate(4, 2, s => s.Name, false);
+        IPagedList<Student> pagedList = students.Paginate(4, 2, s => s.Name, false);
 
         using (Assert.EnterMultipleScope())
         {
@@ -136,7 +136,7 @@ public class PaginateTests : PaginationTestsBase
 
         using (Assert.EnterMultipleScope())
         {
-            foreach (var paginate in overloads)
+            foreach (Func<IPagedList<int>> paginate in overloads)
             {
                 Queries.Clear();
 

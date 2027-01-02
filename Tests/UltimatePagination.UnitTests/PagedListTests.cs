@@ -13,7 +13,7 @@ public class PagedListTests
     [TestCase(int.MaxValue, int.MaxValue, 1)]
     public void TotalPageCount(int totalItemCount, int pageSize, int expected)
     {
-        var pagedList = PagedList<int>.Create(1, pageSize, totalItemCount, []);
+        IPagedList<int> pagedList = PagedList<int>.Create(1, pageSize, totalItemCount, []);
 
         Assert.That(pagedList.TotalPageCount, Is.EqualTo(expected));
     }
@@ -31,7 +31,7 @@ public class PagedListTests
     [TestCase(2, 0, false, false)]
     public void HasPreviousPage_HasNextPage(int pageNumber, int totalItemCount, bool hasPrevious, bool hasNext)
     {
-        var pagedList = PagedList<int>.Create(pageNumber, 10, totalItemCount, []);
+        IPagedList<int> pagedList = PagedList<int>.Create(pageNumber, 10, totalItemCount, []);
 
         using (Assert.EnterMultipleScope())
         {
@@ -43,7 +43,7 @@ public class PagedListTests
     [Test]
     public void Items()
     {
-        var pagedList = PagedList<string>.Create(2, 3, 5, ["d", "e"]);
+        IPagedList<string> pagedList = PagedList<string>.Create(2, 3, 5, ["d", "e"]);
 
         using (Assert.EnterMultipleScope())
         {
@@ -53,13 +53,13 @@ public class PagedListTests
             Assert.That(pagedList, Has.Count.EqualTo(2));
             Assert.That(pagedList[0], Is.EqualTo("d"));
             Assert.That(pagedList[1], Is.EqualTo("e"));
-            Assert.That(pagedList.ToArray(), Is.EqualTo(new[] { "d", "e" }));
-            Assert.That(((IEnumerable)pagedList).Cast<string>(), Is.EqualTo(new[] { "d", "e" }));
+            Assert.That(pagedList.ToArray(), Is.EqualTo(["d", "e"]));
+            Assert.That(((IEnumerable)pagedList).Cast<string>(), Is.EqualTo(["d", "e"]));
             Assert.That(() => pagedList[2], Throws.InstanceOf<ArgumentOutOfRangeException>());
         }
     }
 
-    [TestCaseSource(nameof(CreateMethods))]
+    [TestCaseSource(nameof(_CreateMethods))]
     public void Create_InvalidNumbers_Throws(CreateMethod create)
     {
         using (Assert.EnterMultipleScope())
@@ -70,42 +70,48 @@ public class PagedListTests
         }
     }
 
-    [TestCaseSource(nameof(CreateMethods))]
+    [TestCaseSource(nameof(_CreateMethods))]
     public void Create_MoreItemsThanPageSize_Throws(CreateMethod create)
     {
         Assert.That(
             () => create(1, 2, 10, [1, 2, 3]),
-            Throws.TypeOf<ArgumentException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo("currentItems"));
+            Throws
+                .TypeOf<ArgumentException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo("currentItems"));
     }
 
-    [TestCaseSource(nameof(CreateMethods))]
+    [TestCaseSource(nameof(_CreateMethods))]
     public void Create_ItemsWithoutTotalItemCount_Throws(CreateMethod create)
     {
         Assert.That(
             () => create(1, 2, 0, [1]),
-            Throws.TypeOf<ArgumentException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo("currentItems"));
+            Throws
+                .TypeOf<ArgumentException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo("currentItems"));
     }
 
-    [TestCaseSource(nameof(CreateMethods))]
+    [TestCaseSource(nameof(_CreateMethods))]
     public void Create_NullItems_Throws(CreateMethod create)
     {
         Assert.That(
             () => create(1, 2, 1, null!),
-            Throws.TypeOf<ArgumentNullException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo("currentItems"));
+            Throws
+                .TypeOf<ArgumentNullException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo("currentItems"));
     }
 
     // Rows can be inserted between the count query and the item query.
-    [TestCaseSource(nameof(CreateMethods))]
+    [TestCaseSource(nameof(_CreateMethods))]
     public void Create_MoreItemsThanTotalItemCount_IsAllowed(CreateMethod create)
     {
-        var pagedList = create(1, 2, 1, [1, 2]);
+        IPagedList<int> pagedList = create(1, 2, 1, [1, 2]);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(pagedList, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(pagedList, Is.EqualTo([1, 2]));
             Assert.That(pagedList.TotalItemCount, Is.EqualTo(1));
         }
     }
@@ -116,7 +122,7 @@ public class PagedListTests
         int totalItemCount,
         IEnumerable<int> currentItems);
 
-    private static IEnumerable<TestCaseData> CreateMethods()
+    private static IEnumerable<TestCaseData> _CreateMethods()
     {
         yield return _Case(PagedList<int>.Create, "PagedList<T>");
         yield return _Case(PagedList<string, int>.Create, "PagedList<TSource, TResult>");
@@ -135,8 +141,10 @@ public class PagedListTests
     {
         Assert.That(
             () => action(),
-            Throws.TypeOf<ArgumentOutOfRangeException>()
-                .With.Property(nameof(ArgumentException.ParamName)).EqualTo(paramName));
+            Throws
+                .TypeOf<ArgumentOutOfRangeException>()
+                .With.Property(nameof(ArgumentException.ParamName))
+                .EqualTo(paramName));
     }
 
     #endregion

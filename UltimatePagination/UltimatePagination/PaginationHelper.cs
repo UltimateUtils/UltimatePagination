@@ -111,15 +111,13 @@ public static class PaginationHelper
         Expression<Func<T, TKey>> orderByKeySelectorExpression,
         bool descending)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-
-        return new PagedOrderedList<T, TKey>(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending);
+        return
+            _PaginateOrdered(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending);
     }
 
     /// <summary>
@@ -132,30 +130,13 @@ public static class PaginationHelper
         Expression<Func<T, TKey>> orderByKeySelectorExpression,
         bool descending)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-
-        if (sourceItems is IQueryable<T> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending);
-        }
-
-        (IEnumerable<T> currentItems, int totalItemCount) =
-            _GetPage(
+        return
+            _PaginateOrdered(
                 sourceItems,
                 pageNumber,
                 pageSize,
-                items =>
-                    _Order(
-                        items,
-                        orderByKeySelectorExpression.Compile(),
-                        descending));
-
-        return PagedOrderedList<T, TKey>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+                orderByKeySelectorExpression,
+                descending);
     }
 
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
@@ -166,17 +147,14 @@ public static class PaginationHelper
         bool descending,
         Expression<Func<TSource, TResult>> converter)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-        ArgumentNullException.ThrowIfNull(converter);
-
-        return new PagedOrderedList<TSource, TKey, TResult>(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            converter);
+        return
+            _PaginateOrdered(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                converter);
     }
 
     /// <summary>
@@ -195,31 +173,14 @@ public static class PaginationHelper
         bool descending,
         Func<TSource, TResult> converter)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-        ArgumentNullException.ThrowIfNull(converter);
-
-        if (sourceItems is IQueryable<TSource> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending).Convert(converter);
-        }
-
-        (IEnumerable<TSource> currentItems, int totalItemCount) =
-            _GetPage(
+        return
+            _PaginateOrdered(
                 sourceItems,
                 pageNumber,
                 pageSize,
-                items =>
-                    _Order(
-                        items,
-                        orderByKeySelectorExpression.Compile(),
-                        descending));
-
-        return PagedOrderedList<TSource, TKey, TResult>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems.Select(converter));
+                orderByKeySelectorExpression,
+                descending,
+                converter);
     }
 
     #endregion
@@ -233,15 +194,13 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-
-        return new PagedOrderedList<T, TKey>(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending);
+        return
+            _PaginateOrdered(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending);
     }
 
     /// <summary>
@@ -254,30 +213,13 @@ public static class PaginationHelper
         int pageNumber,
         int pageSize)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-
-        if (sourceItems is IQueryable<T> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending);
-        }
-
-        (IEnumerable<T> currentItems, int totalItemCount) =
-            _GetPage(
+        return
+            _PaginateOrdered(
                 sourceItems,
                 pageNumber,
                 pageSize,
-                items =>
-                    _Order(
-                        items,
-                        orderByKeySelectorExpression.Compile(),
-                        descending));
-
-        return PagedOrderedList<T, TKey>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+                orderByKeySelectorExpression,
+                descending);
     }
 
     public static IPagedList<TResult> Paginate<TSource, TKey, TResult>(
@@ -288,17 +230,14 @@ public static class PaginationHelper
         int pageSize,
         Expression<Func<TSource, TResult>> converter)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-        ArgumentNullException.ThrowIfNull(converter);
-
-        return new PagedOrderedList<TSource, TKey, TResult>(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            converter);
+        return
+            _PaginateOrdered(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                converter);
     }
 
     /// <summary>
@@ -317,31 +256,14 @@ public static class PaginationHelper
         int pageSize,
         Func<TSource, TResult> converter)
     {
-        ArgumentNullException.ThrowIfNull(sourceItems);
-        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
-        ArgumentNullException.ThrowIfNull(converter);
-
-        if (sourceItems is IQueryable<TSource> queryable)
-        {
-            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending).Convert(converter);
-        }
-
-        (IEnumerable<TSource> currentItems, int totalItemCount) =
-            _GetPage(
+        return
+            _PaginateOrdered(
                 sourceItems,
                 pageNumber,
                 pageSize,
-                items =>
-                    _Order(
-                        items,
-                        orderByKeySelectorExpression.Compile(),
-                        descending));
-
-        return PagedOrderedList<TSource, TKey, TResult>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems.Select(converter));
+                orderByKeySelectorExpression,
+                descending,
+                converter);
     }
 
     #endregion
@@ -433,4 +355,119 @@ public static class PaginationHelper
     }
 
     #endregion Convert
+
+    #region private methods
+
+    private static PagedOrderedList<T, TKey> _PaginateOrdered<T, TKey>(
+        IQueryable<T> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        bool descending)
+    {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+
+        return new PagedOrderedList<T, TKey>(
+            sourceItems,
+            pageNumber,
+            pageSize,
+            orderByKeySelectorExpression,
+            descending);
+    }
+
+    private static IPagedList<T> _PaginateOrdered<T, TKey>(
+        IEnumerable<T> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, TKey>> orderByKeySelectorExpression,
+        bool descending)
+    {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+
+        if (sourceItems is IQueryable<T> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending);
+        }
+
+        (IEnumerable<T> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelectorExpression.Compile(),
+                        descending));
+
+        return
+            PagedOrderedList<T, TKey>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems);
+    }
+
+    private static PagedOrderedList<TSource, TKey, TResult> _PaginateOrdered<TSource, TKey, TResult>(
+        IQueryable<TSource> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        bool descending,
+        Expression<Func<TSource, TResult>> converter)
+    {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+        ArgumentNullException.ThrowIfNull(converter);
+
+        return new PagedOrderedList<TSource, TKey, TResult>(
+            sourceItems,
+            pageNumber,
+            pageSize,
+            orderByKeySelectorExpression,
+            descending,
+            converter);
+    }
+
+    private static IPagedList<TResult> _PaginateOrdered<TSource, TKey, TResult>(
+        IEnumerable<TSource> sourceItems,
+        int pageNumber,
+        int pageSize,
+        Expression<Func<TSource, TKey>> orderByKeySelectorExpression,
+        bool descending,
+        Func<TSource, TResult> converter)
+    {
+        ArgumentNullException.ThrowIfNull(sourceItems);
+        ArgumentNullException.ThrowIfNull(orderByKeySelectorExpression);
+        ArgumentNullException.ThrowIfNull(converter);
+
+        if (sourceItems is IQueryable<TSource> queryable)
+        {
+            return queryable.Paginate(pageNumber, pageSize, orderByKeySelectorExpression, descending).Convert(converter);
+        }
+
+        (IEnumerable<TSource> currentItems, int totalItemCount) =
+            _GetPage(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                items =>
+                    _Order(
+                        items,
+                        orderByKeySelectorExpression.Compile(),
+                        descending));
+
+        return
+            PagedOrderedList<TSource, TKey, TResult>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems.Select(converter));
+    }
+
+    #endregion private methods
 }

@@ -284,7 +284,7 @@ public static class PaginationHelper
 
         if (!sourceItems.TryGetNonEnumeratedCount(out int totalItemCount))
         {
-            List<T> bufferedItems = sourceItems.ToList();
+            List<T> bufferedItems = [.. sourceItems];
 
             sourceItems = bufferedItems;
             totalItemCount = bufferedItems.Count;
@@ -332,7 +332,7 @@ public static class PaginationHelper
             PageSize = pagedList.PageSize,
             HasPreviousPage = pagedList.HasPreviousPage,
             HasNextPage = pagedList.HasNextPage,
-            Items = pagedList.ToList(),
+            Items = [.. pagedList],
         };
     }
 

@@ -18,29 +18,38 @@ public static class PaginationHelper
 
         PageOffset.Validate(pageNumber, pageSize);
 
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
+        int totalItemCount =
+            await
+                sourceItems
+                    .CountAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
-            return PagedList<T>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
+            return
+                PagedList<T>
+                    .Create(
+                        pageNumber,
+                        pageSize,
+                        totalItemCount,
+                        []);
         }
 
-        var currentItems =
-            await sourceItems
-                .Skip(skipCount)
-                .Take(pageSize)
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+        List<T> currentItems =
+            await
+                sourceItems
+                    .Skip(skipCount)
+                    .Take(pageSize)
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
-        return PagedList<T>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+        return
+            PagedList<T>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems);
     }
 
     public static async Task<IPagedList<TResult>> PaginateAsync<TSource, TResult>(
@@ -55,30 +64,39 @@ public static class PaginationHelper
 
         PageOffset.Validate(pageNumber, pageSize);
 
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
+        int totalItemCount =
+            await
+                sourceItems
+                    .CountAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
-            return PagedList<TSource, TResult>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
+            return
+                PagedList<TSource, TResult>
+                    .Create(
+                        pageNumber,
+                        pageSize,
+                        totalItemCount,
+                        []);
         }
 
-        var currentItems =
-            await sourceItems
-                .Skip(skipCount)
-                .Take(pageSize)
-                .Select(converter)
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+        List<TResult> currentItems =
+            await
+                sourceItems
+                    .Skip(skipCount)
+                    .Take(pageSize)
+                    .Select(converter)
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
-        return PagedList<TSource, TResult>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+        return
+            PagedList<TSource, TResult>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems);
     }
 
     #endregion PaginateAsync -> PagedList
@@ -93,13 +111,14 @@ public static class PaginationHelper
         bool descending,
         CancellationToken cancellationToken = default)
     {
-        return _PaginateOrderedAsync(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            cancellationToken);
+        return
+            _PaginateOrderedAsync(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                cancellationToken);
     }
 
     public static Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
@@ -111,14 +130,15 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
-        return _PaginateOrderedAsync(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            converter,
-            cancellationToken);
+        return
+            _PaginateOrderedAsync(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                converter,
+                cancellationToken);
     }
 
     #endregion PaginateAsync -> PagedOrderedList
@@ -133,13 +153,14 @@ public static class PaginationHelper
         int pageSize,
         CancellationToken cancellationToken = default)
     {
-        return _PaginateOrderedAsync(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            cancellationToken);
+        return
+            _PaginateOrderedAsync(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                cancellationToken);
     }
 
     public static Task<IPagedList<TResult>> PaginateAsync<TSource, TKey, TResult>(
@@ -151,14 +172,15 @@ public static class PaginationHelper
         Expression<Func<TSource, TResult>> converter,
         CancellationToken cancellationToken = default)
     {
-        return _PaginateOrderedAsync(
-            sourceItems,
-            pageNumber,
-            pageSize,
-            orderByKeySelectorExpression,
-            descending,
-            converter,
-            cancellationToken);
+        return
+            _PaginateOrderedAsync(
+                sourceItems,
+                pageNumber,
+                pageSize,
+                orderByKeySelectorExpression,
+                descending,
+                converter,
+                cancellationToken);
     }
 
     #endregion PaginateAsync 2 -> PagedOrderedList
@@ -178,18 +200,24 @@ public static class PaginationHelper
 
         PageOffset.Validate(pageNumber, pageSize);
 
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
+        int totalItemCount =
+            await
+                sourceItems
+                    .CountAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
-            return PagedOrderedList<T, TKey>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
+            return
+                PagedOrderedList<T, TKey>
+                    .Create(
+                        pageNumber,
+                        pageSize,
+                        totalItemCount,
+                        []);
         }
 
-        var currentItems =
+        List<T> currentItems =
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
@@ -204,11 +232,13 @@ public static class PaginationHelper
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-        return PagedOrderedList<T, TKey>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+        return
+            PagedOrderedList<T, TKey>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems);
     }
 
     private static async Task<IPagedList<TResult>> _PaginateOrderedAsync<TSource, TKey, TResult>(
@@ -226,18 +256,24 @@ public static class PaginationHelper
 
         PageOffset.Validate(pageNumber, pageSize);
 
-        int totalItemCount = await sourceItems.CountAsync(cancellationToken).ConfigureAwait(false);
+        int totalItemCount =
+            await
+                sourceItems
+                    .CountAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
         if (!PageOffset.TryGetSkipCount(pageNumber, pageSize, totalItemCount, out int skipCount))
         {
-            return PagedOrderedList<TSource, TKey, TResult>.Create(
-                pageNumber,
-                pageSize,
-                totalItemCount,
-                []);
+            return
+                PagedOrderedList<TSource, TKey, TResult>
+                    .Create(
+                        pageNumber,
+                        pageSize,
+                        totalItemCount,
+                        []);
         }
 
-        var currentItems =
+        List<TResult> currentItems =
             descending
                 ? await sourceItems
                     .OrderByDescending(orderByKeySelectorExpression)
@@ -254,11 +290,13 @@ public static class PaginationHelper
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-        return PagedOrderedList<TSource, TKey, TResult>.Create(
-            pageNumber,
-            pageSize,
-            totalItemCount,
-            currentItems);
+        return
+            PagedOrderedList<TSource, TKey, TResult>
+                .Create(
+                    pageNumber,
+                    pageSize,
+                    totalItemCount,
+                    currentItems);
     }
 
     #endregion private methods

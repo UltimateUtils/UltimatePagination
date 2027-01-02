@@ -11,7 +11,7 @@ internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : D
 
     public static TestDbContext Create(SqliteConnection connection, QueryRecorder queryRecorder)
     {
-        var builder =
+        DbContextOptionsBuilder<TestDbContext> builder =
             new DbContextOptionsBuilder<TestDbContext>()
                 .UseSqlite(connection)
                 .AddInterceptors(queryRecorder);
